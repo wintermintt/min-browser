@@ -17,6 +17,7 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot     = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $BuildEnv     = Join-Path $RepoRoot ".build-env"
+$SevenZipDir  = Join-Path $BuildEnv "7zip"
 $MozBuild     = Join-Path $BuildEnv "mozilla-build"
 $SccacheDir   = Join-Path $BuildEnv "sccache"
 $SccacheCache = Join-Path $SccacheDir "cache"
@@ -44,6 +45,7 @@ $env:TEMP                = $TmpDir
 $env:TMP                 = $TmpDir
 
 $extraPaths = @(
+    $SevenZipDir,
     $SccacheDir,
     (Join-Path $MozBuild "bin"),
     (Join-Path $MozBuild "msys2\usr\bin")
