@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Cleanly deletes 100% of Min Browser's local build toolchain & caches (`.build-env\`).
 
@@ -17,7 +17,7 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $BuildEnv = Join-Path $RepoRoot ".build-env"
 
-Write-Host "=== Min Browser — Clean Local Build Environment ===" -ForegroundColor Cyan
+Write-Host "=== Min Browser - Clean Local Build Environment ===" -ForegroundColor Cyan
 
 # Stop sccache server cleanly so executables/caches are not file-locked
 $sccacheExe = Join-Path $BuildEnv "sccache\sccache.exe"

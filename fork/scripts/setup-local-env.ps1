@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Prepares a 100% self-contained, removable local build toolchain for Min Browser
   inside D:\Application\Min\.build-env\ (MozillaBuild + sccache + mozbuild state + tmp).
@@ -27,7 +27,7 @@ $MozState   = Join-Path $BuildEnv "mozbuild"
 $TmpDir     = Join-Path $BuildEnv "tmp"
 $DownloadDir = Join-Path $BuildEnv "downloads"
 
-Write-Host "=== Min Browser — Self-Contained Local Build Setup ===" -ForegroundColor Cyan
+Write-Host "=== Min Browser - Self-Contained Local Build Setup ===" -ForegroundColor Cyan
 Write-Host "Repo root : $RepoRoot"
 Write-Host "Build env : $BuildEnv (100% removable single folder)"
 Write-Host ""
