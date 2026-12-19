@@ -1,0 +1,139 @@
+# Min Browser — Minimal & Lightweight Preference Overrides
+# Applied automatically by `python fork/apply.py`:
+#   - `overrides`: updates matching pref values in existing upstream `prefs/**/*.yaml`
+#                  (prevents duplicate static-pref compile errors in `ffprefs`).
+#   - `additions`: emitted into `prefs/zen/zzz-min-minimal.yaml` for brand-new prefs.
+
+overrides:
+  # === KEEP: Free Firefox AI Chatbot Sidebar (web-based ChatGPT/Claude/Gemini/Le Chat) ===
+  browser.ml.chat.enabled: true
+  browser.ml.chat.sidebar: true
+  browser.ml.chat.shortcuts: true
+  browser.ml.chat.shortcuts.custom: true
+  browser.ml.chat.menu: true
+  # Keep local on-device ML models OFF to avoid heavy RAM/CPU/disk downloads
+  browser.ml.enable: false
+  browser.ml.linkPreview.enabled: false
+
+  # === KEEP: Vertical Tabs, Compact Mode, Pinned/Essentials, Workspaces ===
+  zen.tabs.vertical: true
+  zen.view.use-single-toolbar: true
+  zen.view.compact.hide-tabbar: true
+  zen.view.compact.animate-sidebar: false
+  zen.workspaces.switch-animation-duration: 0
+
+  # === STRIP: Heavy GPU Effects (Acrylic / Mica / Blur / Gray-out / Gradients) ===
+  zen.theme.acrylic-urlbar: false
+  zen.theme.acrylic-sidebar: false
+  zen.view.grey-out-inactive-windows: false
+  widget.windows.mica: false
+  zen.theme.gradient.show-custom-colors: false
+  zen.theme.content-element-separation: 4
+  zen.haptic-feedback.enabled: false
+  zen.mediacontrols.enabled: false
+
+  # === STRIP: Unwanted Zen Features (Boosts, Glance, Split View, Welcome) ===
+  zen.boosts.enabled: false
+  zen.boosts.dissolve-on-zap: false
+  zen.glance.enable-contextmenu-search: false
+  zen.glance.open-essential-external-links: false
+  zen.glance.activation-modifiers: '"none"'
+  zen.glance.animation-duration: 0
+  zen.splitView.enable-tab-drop: false
+  zen.splitView.enable-tab-click-split: false
+  zen.splitView.enable-drag-over-split: false
+  zen.welcome-screen.seen: true
+
+  # === STRIP: New Tab Wallpapers & Bloat ===
+  browser.newtabpage.activity-stream.newtabWallpapers.enabled: false
+  browser.newtabpage.activity-stream.newtabWallpapers.v2.enabled: false
+
+additions:
+  # === Min Browser Minimal Mode Master Toggles (live-toggleable in about:config) ===
+  - name: min.minimal.enabled
+    value: true
+
+  - name: min.minimal.clean-ui
+    value: true
+
+  - name: min.minimal.clean-context-menu
+    value: true
+
+  - name: min.minimal.no-animations
+    value: true
+
+  # === Telemetry, Pocket, Shopping & Background Services OFF ===
+  - name: extensions.pocket.enabled
+    value: false
+    locked: true
+
+  - name: browser.shopping.experience2023.enabled
+    value: false
+
+  - name: datareporting.healthreport.uploadEnabled
+    value: false
+
+  - name: datareporting.policy.dataSubmissionEnabled
+    value: false
+
+  - name: toolkit.telemetry.enabled
+    value: false
+
+  - name: toolkit.telemetry.unified
+    value: false
+
+  - name: toolkit.telemetry.server
+    value: '"data:,"'
+
+  - name: app.normandy.enabled
+    value: false
+
+  - name: app.shield.optoutstudies.enabled
+    value: false
+
+  - name: extensions.experiments.enabled
+    value: false
+
+  # === RAM & Startup Optimization ===
+  # Disable accessibility auto-instantiation (significant RAM/CPU win if not using screen readers)
+  - name: accessibility.force_disabled
+    value: 1
+
+  # Aggressive tab unloading to keep daily RAM usage low
+  - name: browser.tabs.unloadOnLowMemory
+    value: true
+
+  - name: browser.tabs.min_inactive_duration_before_unload
+    value: 600000
+
+  # Stop speculative background network/DNS prefetching
+  - name: network.prefetch-next
+    value: false
+
+  - name: network.dns.disablePrefetch
+    value: true
+
+  - name: network.predictor.enabled
+    value: false
+
+  # Clean minimal New Tab (fast blank canvas)
+  - name: browser.newtabpage.activity-stream.feeds.snippets
+    value: false
+
+  - name: browser.newtabpage.activity-stream.showSearch
+    value: false
+
+  - name: browser.newtabpage.activity-stream.feeds.section.highlights
+    value: false
+
+  # Disable AI Chat telemetry & onboarding nudges while keeping free chatbot sidebar active
+  - name: browser.ml.chat.page
+    value: false
+
+  # Disable Firefox Sync-unrelated background checks (Sync itself stays enabled!)
+  - name: identity.fxaccounts.enabled
+    value: true
+
+  # Keep sidebar AI chatbot accessible via classic sidebar
+  - name: browser.ml.chat.hideFromLabs
+    value: false

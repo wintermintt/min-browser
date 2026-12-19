@@ -28,7 +28,7 @@
   value: true
 
 - name: zen.workspaces.switch-animation-duration
-  value: 250
+  value: 0
 
 - name: zen.workspaces.wrap-around-navigation
   value: true

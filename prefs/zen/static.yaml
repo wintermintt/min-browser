@@ -4,7 +4,7 @@
 
 - name: zen.haptic-feedback.enabled
   cpptype: bool
-  value: true
+  value: false
   mirror: always
   type: static
 

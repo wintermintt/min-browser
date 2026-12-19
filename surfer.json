@@ -1,8 +1,8 @@
 {
-  "name": "Zen Browser",
-  "vendor": "Zen OSS Team",
-  "appId": "zen",
-  "binaryName": "zen",
+  "name": "Min Browser",
+  "vendor": "wintermintt",
+  "appId": "min",
+  "binaryName": "min",
   "version": {
     "product": "firefox",
     "version": "162.0.1",
@@ -15,14 +15,14 @@
   "addons": {},
   "brands": {
     "release": {
-      "backgroundColor": "#282A33",
-      "brandShorterName": "Zen",
-      "brandShortName": "Zen",
-      "brandFullName": "Zen Browser",
+      "backgroundColor": "#18181B",
+      "brandShorterName": "Min",
+      "brandShortName": "Min",
+      "brandFullName": "Min Browser",
       "release": {
         "displayVersion": "1.27.1b",
         "github": {
-          "repo": "zen-browser/desktop"
+          "repo": "wintermintt/min-browser"
         },
         "archives": {
           "windows": "windows.mar",
@@ -35,14 +35,14 @@
       }
     },
     "twilight": {
-      "backgroundColor": "#282A33",
-      "brandShorterName": "Zen",
-      "brandShortName": "Twilight",
-      "brandFullName": "Zen Twilight",
+      "backgroundColor": "#18181B",
+      "brandShorterName": "Min",
+      "brandShortName": "Min Dev",
+      "brandFullName": "Min Browser Dev",
       "release": {
         "displayVersion": "1.28t",
         "github": {
-          "repo": "zen-browser/desktop"
+          "repo": "wintermintt/min-browser"
         }
       }
     }
@@ -53,5 +53,5 @@
     ],
     "licenseType": "MPL-2.0"
   },
-  "updateHostname": "updates.zen-browser.app"
+  "updateHostname": "wintermintt.github.io"
 }

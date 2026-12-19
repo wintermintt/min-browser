@@ -36,3 +36,7 @@ build/signing/private_key.pem
 build/signing/private_key.p12
 
 bloat-dump.log
+
+# Min Browser self-contained removable local build toolchain & cache folder
+.build-env/
+

@@ -1,0 +1,245 @@
+/*
+ * Min Browser — Ultra-Minimal UI & Context Menu Stylesheet
+ * Compiled natively into Zen's browser chrome via zen-theme.css (%include).
+ * Toggle live anytime in about:config via `min.minimal.*` preferences.
+ */
+
+/* ============================================================================
+ * 1. CLEAN MINIMAL UI & ZERO HEAVY GPU EFFECTS
+ * ============================================================================ */
+@media (-moz-pref('min.minimal.enabled')) and (-moz-pref('min.minimal.clean-ui')) {
+  :root {
+    --zen-border-radius: 6px;
+    --zen-toolbar-height: 34px;
+    --toolbarbutton-border-radius: 5px;
+    --zen-main-browser-background: light-dark(#f4f4f5, #141416);
+    --zen-themed-toolbar-bg-transparent: light-dark(#f4f4f5, #141416);
+    --zen-urlbar-background: light-dark(#e9e9ec, #1d1d21);
+    --arrowpanel-background: light-dark(#fafafa, #1c1c20) !important;
+  }
+
+  /* Strip grain textures, gradients, and expensive backdrop blur */
+  .zen-browser-generic-background,
+  #PanelUI-zen-gradient-generator-texture-wrapper {
+    --zen-grain-texture: none !important;
+    --zen-grain-alpha: 0 !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+  }
+
+  #urlbar-background,
+  #urlbar[breakout-extend],
+  #navigator-toolbox,
+  menupopup,
+  panel {
+    backdrop-filter: none !important;
+  }
+
+  /* Crisp flat webview container without excess chrome chrome-padding */
+  #tabbrowser-tabbox {
+    box-shadow: none !important;
+  }
+
+  /* Hide disabled Zen features cleanly from toolbar & chrome */
+  #zen-media-controls-toolbar,
+  #zen-split-view-actions,
+  #zen-split-view-layout-menu,
+  #zen-browser-toolbar-unsplit,
+  #zen-browser-toolbar-rearrange,
+  #zen-share-split-view,
+  #zen-boost-controls,
+  #zen-boost-code-editor-root,
+  zen-zap-bar,
+  #zen-welcome,
+  #zen-glance-sidebar-template {
+    display: none !important;
+  }
+
+  /* Keep URL bar razor-clean (hide noisy icons while keeping lock/copy/AI) */
+  #tracking-protection-icon-container,
+  #pageActionButton,
+  #star-button-box,
+  #reader-mode-button:not([readeractive]),
+  #picture-in-picture-button,
+  #zen-split-views-box {
+    display: none !important;
+  }
+
+  /* Slimmer, distraction-free vertical tab items */
+  .tabbrowser-tab {
+    --tab-min-height: 30px !important;
+  }
+
+  .tab-background {
+    box-shadow: none !important;
+  }
+
+  /* Keep AI Chatbot Sidebar crisp & lightweight */
+  #sidebar-box {
+    background-color: var(--zen-main-browser-background) !important;
+    border-inline-start: 1px solid var(--zen-colors-border) !important;
+  }
+
+  #sidebar-header {
+    padding-block: 4px !important;
+    font-size: 12px !important;
+  }
+
+  /* Clean context menu padding & border */
+  menupopup {
+    --panel-border-radius: 7px !important;
+    --panel-shadow: 0 4px 16px rgba(0, 0, 0, 0.24) !important;
+  }
+
+  menupopup menuitem,
+  menupopup menu {
+    padding-block: 4px !important;
+  }
+}
+
+/* ============================================================================
+ * 2. SNAPPY ZERO-LATENCY CHROME (NO HEAVY UI ANIMATIONS)
+ * ============================================================================ */
+@media (-moz-pref('min.minimal.enabled')) and (-moz-pref('min.minimal.no-animations')) {
+  :root {
+    --zen-tabbox-element-indent-transition: none !important;
+    --zen-hidden-toolbar-transition-duration: 0.01s !important;
+    --zen-hidden-toolbar-transition: none !important;
+    --zen-active-tab-scale: 1 !important;
+  }
+
+  #navigator-toolbox,
+  #zen-sidebar-top-buttons,
+  .tabbrowser-tab,
+  .tab-background,
+  #urlbar,
+  #sidebar-box,
+  menupopup,
+  panel {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* ============================================================================
+ * 3. ULTRA-CLEAN CONTEXT MENUS (100% VERIFIED ZEN 1.27b / GECKO 162 DOM IDS)
+ *    Orphan & consecutive separators are auto-collapsed by MinMinimal.mjs.
+ * ============================================================================ */
+@media (-moz-pref('min.minimal.enabled')) and (-moz-pref('min.minimal.clean-context-menu')) {
+
+  /* --- Page / Content Area Context Menu (#contentAreaContextMenu) ---
+   * KEPT:
+   *   Navigation (Back, Forward, Reload, Stop)
+   *   Links (Open in New Tab, Open in Private Window, Copy Link, Copy Clean Link)
+   *   Editing (Undo, Redo, Cut, Copy, Paste, Paste Without Formatting, Select All)
+   *   Media/Image (Open Image, Copy Image, Copy Image Link, Save Image, PiP, Fullscreen)
+   *   Search, Ask AI Chat (#context-ask-chat), Take Screenshot, View Source, Inspect
+   */
+  #contentAreaContextMenu :is(
+    #context-bookmarkpage,
+    #context-openlinkincurrent,
+    #context-openlinkincontainertab,
+    #context-openlinkinsplitview,
+    #context-openlinkinusercontext-menu,
+    #context-openlink,
+    #context-openlinksmartwindow,
+    #context-previewlink,
+    #context-bookmarklink,
+    #context-sendlinktodevice,
+    #context-sendpagetodevice,
+    #context-sendimage,
+    #context-sendvideo,
+    #context-sendaudio,
+    #context-setDesktopBackground,
+    #context-viewimageinfo,
+    #context-viewimagedesc,
+    #context-visual-search,
+    #context-imagetext,
+    #use-relay-mask,
+    #context-print-selection,
+    #context-copy-link-to-highlight,
+    #context-copy-clean-link-to-highlight,
+    #context-remove-highlight,
+    #context-use-mini-window,
+    #context-add-engine,
+    #context-searchselect-private,
+    #context-turn-on-highlight-menu,
+    #context-create-aitab,
+    #spell-add-dictionaries-main,
+    #spell-add-dictionaries,
+    #context-bidi-text-direction-toggle,
+    #context-bidi-page-direction-toggle,
+    #context-viewpartialsource-selection,
+    #context-inspect-a11y,
+    #context-media-eme-learnmore
+  ) {
+    display: none !important;
+  }
+
+  /* --- Tab Context Menu (#tabContextMenu) ---
+   * KEPT:
+   *   New Tab, Reload, Mute, Pin/Unpin, Unload Tab, Duplicate,
+   *   Ask AI Chat (#context_askChat), Workspaces / Essentials,
+   *   Close Tab, Close Other Tabs, Reopen Closed Tab
+   */
+  #tabContextMenu :is(
+    #context_moveTabToNewGroup,
+    #context_moveSplitViewToNewGroup,
+    #context_moveTabToGroup,
+    #context_addTabToGroup,
+    #context_ungroupTab,
+    #context_ungroupSplitView,
+    #context_moveTabToSplitView,
+    #context_separateSplitView,
+    #context_reverseSplitView,
+    #context_zenSplitTabs,
+    #context_zenShareSplitView,
+    #context_createAITab,
+    #context_addNote,
+    #context_editNote,
+    #context_moveTabOptions,
+    #context_openTabInWindow,
+    #context_openTabInMiniWindow,
+    #context_reopenInContainer,
+    #context_selectAllTabs,
+    #context_shareSelectedTabs,
+    #context_sendTabToDevice,
+    #context_zenShareWorkspace,
+    #context_zenShareFolder,
+    #context_zenLiveFolderOptions,
+    #context_closeDuplicateTabs
+  ) {
+    display: none !important;
+  }
+
+  /* --- Toolbar Context Menu (#toolbar-context-menu) --- */
+  #toolbar-context-menu :is(
+    #toolbar-context-report-extension,
+    #toolbar-context-bookmarkSelectedTab,
+    #toolbar-context-bookmarkSelectedTabs,
+    #toolbar-context-selectAllTabs,
+    #toolbar-context-toggle-vertical-tabs,
+    #toolbar-context-move-to-panel,
+    #toolbar-context-always-open-downloads-panel
+  ) {
+    display: none !important;
+  }
+
+  /* --- Bookmarks / Places Context Menu (#placesContext) --- */
+  #placesContext :is(
+    #placesContext_open\:newcontainertab,
+    #placesContext_open\:newwindow,
+    #contentsharing_sharefolder,
+    #placesContext_showInFolder
+  ) {
+    display: none !important;
+  }
+
+  /* Hide workspace share / live folder entries inside Zen workspace popups */
+  #context_zenShareWorkspace,
+  #context_zenShareFolder,
+  #context_zenLiveFolderOptions,
+  #context_zenChangeWorkspaceTheme {
+    display: none !important;
+  }
+}

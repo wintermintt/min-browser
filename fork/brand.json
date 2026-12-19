@@ -1,0 +1,39 @@
+{
+  "name": "Min Browser",
+  "shortName": "Min",
+  "shorterName": "Min",
+  "vendor": "wintermintt",
+  "appId": "min",
+  "binaryName": "min",
+  "appBasename": "Min",
+  "distributionId": "app.min-browser",
+  "repo": "wintermintt/min-browser",
+  "sourceRepoUrl": "https://github.com/wintermintt/min-browser",
+  "updateHostname": "wintermintt.github.io",
+  "backgroundColor": "#18181B",
+  "accentColor": "#F4F4F5",
+  "privateBackgroundColor": "#271F3A",
+  "features": {
+    "keep": [
+      "vertical-tabs",
+      "compact-mode",
+      "pinned-essentials",
+      "workspaces",
+      "firefox-sync",
+      "ai-chatbot-free"
+    ],
+    "disable": [
+      "boosts",
+      "mods",
+      "glance",
+      "split-view",
+      "live-folders",
+      "little-window",
+      "share",
+      "media-controls",
+      "welcome-screen",
+      "acrylic-blur",
+      "telemetry-and-bloat"
+    ]
+  }
+}

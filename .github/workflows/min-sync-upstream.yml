@@ -1,0 +1,106 @@
+name: Min Browser — Sync Upstream Zen & Firefox
+
+on:
+  schedule:
+    # Run automatically every Monday at 03:00 UTC (10:00 ICT)
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      auto_push:
+        description: "Push directly to 'min' (false = open a Pull Request to review)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-upstream:
+    name: Sync upstream zen-browser/desktop
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: min
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Fetch upstream Zen Browser (dev)
+        run: |
+          git config user.name "min-browser-bot"
+          git config user.email "min-browser-bot@users.noreply.github.com"
+          git remote add upstream https://github.com/zen-browser/desktop.git || true
+          git fetch upstream dev
+
+      - name: Sync dev mirror branch
+        run: |
+          git branch -f dev upstream/dev
+          git push origin dev --force-with-lease || true
+
+      - name: Merge upstream and re-apply Min overlay
+        id: sync
+        run: |
+          BRANCH="sync/upstream-$(date +%Y%m%d)"
+          if [ "${{ inputs.auto_push }}" = "true" ]; then
+            TARGET_BRANCH="min"
+          else
+            TARGET_BRANCH="$BRANCH"
+            git checkout -b "$TARGET_BRANCH"
+          fi
+
+          set +e
+          git merge upstream/dev -X theirs --no-commit --no-ff
+          MERGE_EXIT=$?
+          set -e
+
+          if [ $MERGE_EXIT -ne 0 ]; then
+            echo "Resetting upstream-owned overlay targets before re-applying fork/apply.py..."
+            for path in surfer.json configs/common/mozconfig src/zen/common/jar.inc.mn src/zen/common/styles/zen-theme.css src/zen/common/ZenPreloadedScripts.js prefs; do
+              git checkout upstream/dev -- "$path" || true
+            done
+          fi
+
+          python3 fork/apply.py
+          python3 fork/apply.py --check
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "Already up to date with upstream Zen."
+            exit 0
+          fi
+
+          FF_VER=$(python3 -c "import json; print(json.load(open('surfer.json'))['version']['version'])")
+          ZEN_VER=$(python3 -c "import json; print(json.load(open('surfer.json'))['brands']['release']['release']['displayVersion'])")
+          git commit -m "chore(sync): sync upstream Zen ${ZEN_VER} (Firefox ${FF_VER}) & reapply Min overlay"
+
+          echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          echo "branch=${TARGET_BRANCH}" >> "$GITHUB_OUTPUT"
+          echo "ff_ver=${FF_VER}" >> "$GITHUB_OUTPUT"
+          echo "zen_ver=${ZEN_VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Push changes
+        if: steps.sync.outputs.has_changes == 'true'
+        run: git push -u origin "${{ steps.sync.outputs.branch }}"
+
+      - name: Create Pull Request
+        if: steps.sync.outputs.has_changes == 'true' && inputs.auto_push != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr create \
+            --base min \
+            --head "${{ steps.sync.outputs.branch }}" \
+            --title "chore(sync): Upstream Zen ${{ steps.sync.outputs.zen_ver }} (Firefox ${{ steps.sync.outputs.ff_ver }})" \
+            --body "Automated upstream sync from \`zen-browser/desktop\` (Firefox \`${{ steps.sync.outputs.ff_ver }}\`, Zen \`${{ steps.sync.outputs.zen_ver }}\`) with \`fork/apply.py\` verified clean."

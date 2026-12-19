@@ -3,16 +3,16 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 - name: zen.glance.enable-contextmenu-search
-  value: true
+  value: false
 
 - name: zen.glance.open-essential-external-links
-  value: true
+  value: false
 
 - name: zen.glance.activation-modifiers
-  value: "shift" # none, ctrl, alt, shift, meta, accel, or several joined with "+"
+  value: "none"# none, ctrl, alt, shift, meta, accel, or several joined with "+"
 
 - name: zen.glance.animation-duration
-  value: 400 # in milliseconds
+  value: 0# in milliseconds
 
 - name: zen.glance.deactivate-docshell-during-animation
   value: false

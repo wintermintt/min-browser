@@ -356,3 +356,6 @@
 
 %include squircle-exclusions.inc.css
 }
+
+/* MIN-FORK-HOOK */
+%include min-minimal.css

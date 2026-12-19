@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""
+Min Browser — Idempotent Zero-Conflict Fork Applier
+
+Re-applies all Min Browser customizations cleanly on top of upstream Zen Browser:
+  1. surfer.json                 (branding identity & GitHub repo, preserving upstream Firefox/Zen versions)
+  2. configs/common/mozconfig    (Min basename, distribution-id, repo URL, minimal build flags)
+  3. prefs/**/*.yaml             (surgical updates to existing upstream prefs + zzz-min-minimal.yaml)
+  4. src/zen/common/*            (installs min-minimal.css & MinMinimal.mjs with 1-line guarded hooks)
+  5. configs/branding/release/*  (optional via --branding)
+
+Usage:
+  python fork/apply.py
+  python fork/apply.py --branding
+  python fork/apply.py --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FORK_DIR = ROOT / "fork"
+BRAND_JSON = FORK_DIR / "brand.json"
+PREFS_OVERRIDES_YAML = FORK_DIR / "prefs" / "min-overrides.yaml"
+
+HOOK_CSS = "%include min-minimal.css"
+HOOK_JAR_JS = "        content/browser/MinMinimal.mjs                                          (../../zen/common/modules/MinMinimal.mjs)"
+HOOK_JAR_CSS = "        content/browser/zen-styles/min-minimal.css                              (../../zen/common/styles/min-minimal.css)"
+HOOK_PRELOAD = '    "chrome://browser/content/MinMinimal.mjs",'
+
+MOZCONFIG_BEGIN = "# >>> MIN-FORK-OPTIONS >>>"
+MOZCONFIG_END = "# <<< MIN-FORK-OPTIONS <<<"
+
+
+def load_yaml_file(path: Path) -> dict:
+    try:
+        import yaml  # type: ignore
+    except ImportError as exc:
+        raise RuntimeError(
+            "PyYAML is required to run fork/apply.py. Install it with: pip install pyyaml"
+        ) from exc
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def format_yaml_scalar(val) -> str:
+    if isinstance(val, bool):
+        return "true" if val else "false"
+    if isinstance(val, (int, float)):
+        return str(val)
+    s = str(val)
+    # Preserve pre-quoted strings (e.g. '"none"') or quote plain strings safely
+    if (s.startswith('"') and s.endswith('"')) or (s.startswith("'") and s.endswith("'")):
+        return s
+    return s
+
+
+def apply_surfer_json(brand: dict, check_only: bool) -> list[str]:
+    issues: list[str] = []
+    surfer_path = ROOT / "surfer.json"
+    data = json.loads(surfer_path.read_text(encoding="utf-8"))
+
+    desired_top = {
+        "name": brand["name"],
+        "vendor": brand["vendor"],
+        "appId": brand["appId"],
+        "binaryName": brand["binaryName"],
+        "updateHostname": brand["updateHostname"],
+    }
+
+    changed = False
+    for k, v in desired_top.items():
+        if data.get(k) != v:
+            changed = True
+            if check_only:
+                issues.append(f"surfer.json: {k} is {data.get(k)!r}, expected {v!r}")
+            else:
+                data[k] = v
+
+    brands = data.get("brands", {})
+    if "release" in brands:
+        rel = brands["release"]
+        rel_updates = {
+            "backgroundColor": brand["backgroundColor"],
+            "brandShorterName": brand["shorterName"],
+            "brandShortName": brand["shortName"],
+            "brandFullName": brand["name"],
+        }
+        for k, v in rel_updates.items():
+            if rel.get(k) != v:
+                changed = True
+                if check_only:
+                    issues.append(f"surfer.json: brands.release.{k} mismatch")
+                else:
+                    rel[k] = v
+        if rel.get("release", {}).get("github", {}).get("repo") != brand["repo"]:
+            changed = True
+            if check_only:
+                issues.append("surfer.json: brands.release.release.github.repo mismatch")
+            else:
+                rel.setdefault("release", {}).setdefault("github", {})["repo"] = brand["repo"]
+
+    if "twilight" in brands:
+        twi = brands["twilight"]
+        twi_updates = {
+            "backgroundColor": brand["backgroundColor"],
+            "brandShorterName": brand["shorterName"],
+            "brandShortName": f"{brand['shortName']} Dev",
+            "brandFullName": f"{brand['name']} Dev",
+        }
+        for k, v in twi_updates.items():
+            if twi.get(k) != v:
+                changed = True
+                if not check_only:
+                    twi[k] = v
+        if twi.get("release", {}).get("github", {}).get("repo") != brand["repo"]:
+            changed = True
+            if not check_only:
+                twi.setdefault("release", {}).setdefault("github", {})["repo"] = brand["repo"]
+
+    if changed and not check_only:
+        surfer_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print("[apply] Updated surfer.json")
+    elif not check_only:
+        print("[apply] surfer.json already up to date")
+    return issues
+
+
+def apply_mozconfig(brand: dict, check_only: bool) -> list[str]:
+    issues: list[str] = []
+    moz_path = ROOT / "configs" / "common" / "mozconfig"
+    original = moz_path.read_text(encoding="utf-8")
+    text = original
+
+    replacements = [
+        (r"(ac_add_options --with-app-basename=).+", rf"\g<1>{brand['appBasename']}"),
+        (r"(export MOZ_APP_BASENAME=).+", rf"\g<1>{brand['appBasename']}"),
+        (r"(ac_add_options --with-distribution-id=).+", rf"\g<1>{brand['distributionId']}"),
+        (r"(export MOZ_SOURCE_REPO=).+", rf"\g<1>{brand['sourceRepoUrl']}"),
+    ]
+    for pattern, repl in replacements:
+        new_text, count = re.subn(pattern, repl, text)
+        if count == 0:
+            issues.append(f"configs/common/mozconfig: anchor not found: {pattern}")
+        text = new_text
+
+    min_block = "\n".join(
+        [
+            MOZCONFIG_BEGIN,
+            "# Min Browser lightweight build flags (strip background bloat services)",
+            "ac_add_options --disable-crashreporter",
+            "ac_add_options --disable-parental-controls",
+            "ac_add_options --disable-maintenance-service",
+            MOZCONFIG_END,
+        ]
+    )
+
+    if MOZCONFIG_BEGIN in text and MOZCONFIG_END in text:
+        text = re.sub(
+            rf"{re.escape(MOZCONFIG_BEGIN)}.*?{re.escape(MOZCONFIG_END)}",
+            min_block,
+            text,
+            flags=re.S,
+        )
+    else:
+        text = text.rstrip() + "\n\n" + min_block + "\n"
+
+    if text != original:
+        if check_only:
+            issues.append("configs/common/mozconfig needs update")
+        else:
+            moz_path.write_text(text, encoding="utf-8")
+            print("[apply] Updated configs/common/mozconfig")
+    elif not check_only:
+        print("[apply] configs/common/mozconfig already up to date")
+    return issues
+
+
+def apply_prefs(check_only: bool) -> list[str]:
+    issues: list[str] = []
+    spec = load_yaml_file(PREFS_OVERRIDES_YAML)
+    overrides: dict = spec.get("overrides", {}) or {}
+    additions: list[dict] = spec.get("additions", []) or []
+
+    prefs_root = ROOT / "prefs"
+    generated_file = prefs_root / "zen" / "zzz-min-minimal.yaml"
+
+    # Scan all upstream YAML files (excluding our generated file)
+    upstream_files = sorted(
+        p for p in prefs_root.rglob("*.yaml") if p.resolve() != generated_file.resolve()
+    )
+
+    found_overrides: set[str] = set()
+    existing_pref_names: set[str] = set()
+
+    for yf in upstream_files:
+        content = yf.read_text(encoding="utf-8")
+        for m in re.finditer(r"^- name:\s*([^\s#]+)", content, flags=re.M):
+            existing_pref_names.add(m.group(1).strip())
+
+        updated = content
+        for pref_name, desired_val in overrides.items():
+            # Match a pref block starting with `- name: <pref_name>` and update its `value:` line
+            block_re = re.compile(
+                rf"(^- name:\s*{re.escape(pref_name)}\s*\n(?:(?!^- name:).*?\n)*?^\s+value:\s*)([^\n#]+)((?:(?!^- name:).*?\n)*)",
+                flags=re.M,
+            )
+            val_str = format_yaml_scalar(desired_val)
+
+            def _repl(match: re.Match) -> str:
+                found_overrides.add(pref_name)
+                prefix, old_val, suffix = match.group(1), match.group(2).strip(), match.group(3)
+                # If upstream tied value to "@cond", strip its `condition:` line so our explicit value applies unconditionally
+                if old_val in ('"@cond"', "'@cond'", "@cond"):
+                    suffix = re.sub(r"^\s+condition:.*\n?", "", suffix, flags=re.M)
+                return f"{prefix}{val_str}{suffix}"
+
+            updated = block_re.sub(_repl, updated)
+
+        if updated != content:
+            if check_only:
+                issues.append(f"{yf.relative_to(ROOT)} needs pref override updates")
+            else:
+                yf.write_text(updated, encoding="utf-8")
+                print(f"[apply] Updated prefs in {yf.relative_to(ROOT)}")
+
+    # Any override whose pref no longer exists upstream falls back cleanly into zzz-min-minimal.yaml
+    extra_entries: list[dict] = []
+    for pref_name, desired_val in overrides.items():
+        if pref_name not in found_overrides:
+            extra_entries.append({"name": pref_name, "value": desired_val})
+
+    # Avoid duplicating any pref that upstream added later
+    final_additions: list[dict] = []
+    for item in extra_entries + additions:
+        name = item["name"]
+        if name in existing_pref_names:
+            # Update it in-place if upstream started defining it
+            continue
+        final_additions.append(item)
+
+    lines = [
+        "# This Source Code Form is subject to the terms of the Mozilla Public",
+        "# License, v. 2.0. If a copy of the MPL was not distributed with this",
+        "# file, You can obtain one at http://mozilla.org/MPL/2.0/.",
+        "#",
+        "# AUTO-GENERATED by `python fork/apply.py` from `fork/prefs/min-overrides.yaml`.",
+        "# Do not edit manually; edit `fork/prefs/min-overrides.yaml` and re-run `fork/apply.py`.",
+        "",
+    ]
+    for item in final_additions:
+        lines.append(f"- name: {item['name']}")
+        lines.append(f"  value: {format_yaml_scalar(item['value'])}")
+        if item.get("locked"):
+            lines.append("  locked: true")
+        if item.get("sticky"):
+            lines.append("  sticky: true")
+        lines.append("")
+
+    generated_text = "\n".join(lines).rstrip() + "\n"
+    if not generated_file.exists() or generated_file.read_text(encoding="utf-8") != generated_text:
+        if check_only:
+            issues.append(f"{generated_file.relative_to(ROOT)} is missing or out of date")
+        else:
+            generated_file.write_text(generated_text, encoding="utf-8")
+            print(f"[apply] Wrote {generated_file.relative_to(ROOT)}")
+    elif not check_only:
+        print(f"[apply] {generated_file.relative_to(ROOT)} already up to date")
+
+    return issues
+
+
+def sync_file(src: Path, dst: Path, check_only: bool) -> list[str]:
+    issues: list[str] = []
+    src_bytes = src.read_bytes()
+    if not dst.exists() or dst.read_bytes() != src_bytes:
+        if check_only:
+            issues.append(f"{dst.relative_to(ROOT)} is missing or differs from {src.relative_to(ROOT)}")
+        else:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            print(f"[apply] Synced {dst.relative_to(ROOT)}")
+    return issues
+
+
+def ensure_line_hook(
+    file_path: Path,
+    hook_line: str,
+    anchor_line: str,
+    insert_after: bool,
+    check_only: bool,
+) -> list[str]:
+    issues: list[str] = []
+    text = file_path.read_text(encoding="utf-8")
+    if hook_line in text:
+        return issues
+
+    if anchor_line not in text:
+        issues.append(f"{file_path.relative_to(ROOT)}: hook anchor not found: {anchor_line!r}")
+        return issues
+
+    if check_only:
+        issues.append(f"{file_path.relative_to(ROOT)}: missing hook line {hook_line!r}")
+        return issues
+
+    if insert_after:
+        new_text = text.replace(anchor_line, f"{anchor_line}\n{hook_line}", 1)
+    else:
+        new_text = text.replace(anchor_line, f"{hook_line}\n{anchor_line}", 1)
+
+    file_path.write_text(new_text, encoding="utf-8")
+    print(f"[apply] Added hook in {file_path.relative_to(ROOT)}")
+    return issues
+
+
+def apply_ui_and_js(check_only: bool) -> list[str]:
+    issues: list[str] = []
+
+    # 1. Copy Min Browser CSS & JS modules into src/zen/common/
+    issues += sync_file(
+        FORK_DIR / "ui" / "min-minimal.css",
+        ROOT / "src" / "zen" / "common" / "styles" / "min-minimal.css",
+        check_only,
+    )
+    issues += sync_file(
+        FORK_DIR / "ui" / "MinMinimal.mjs",
+        ROOT / "src" / "zen" / "common" / "modules" / "MinMinimal.mjs",
+        check_only,
+    )
+
+    # 2. Register both in src/zen/common/jar.inc.mn
+    jar_path = ROOT / "src" / "zen" / "common" / "jar.inc.mn"
+    issues += ensure_line_hook(
+        jar_path,
+        HOOK_JAR_JS,
+        "        content/browser/ZenUIManager.mjs                                        (../../zen/common/modules/ZenUIManager.mjs)",
+        insert_after=True,
+        check_only=check_only,
+    )
+    issues += ensure_line_hook(
+        jar_path,
+        HOOK_JAR_CSS,
+        "        content/browser/zen-styles/zen-branding.css                             (../../zen/common/styles/zen-branding.css)",
+        insert_after=True,
+        check_only=check_only,
+    )
+
+    # 3. Include min-minimal.css inside zen-theme.css (preprocessed via `*` in jar.inc.mn)
+    theme_css = ROOT / "src" / "zen" / "common" / "styles" / "zen-theme.css"
+    theme_text = theme_css.read_text(encoding="utf-8")
+    if HOOK_CSS not in theme_text:
+        if check_only:
+            issues.append("src/zen/common/styles/zen-theme.css: missing %include min-minimal.css")
+        else:
+            theme_css.write_text(
+                theme_text.rstrip() + f"\n\n/* MIN-FORK-HOOK */\n{HOOK_CSS}\n",
+                encoding="utf-8",
+            )
+            print("[apply] Added %include min-minimal.css to src/zen/common/styles/zen-theme.css")
+
+    # 4. Load MinMinimal.mjs from ZenPreloadedScripts.js
+    preload_js = ROOT / "src" / "zen" / "common" / "ZenPreloadedScripts.js"
+    issues += ensure_line_hook(
+        preload_js,
+        HOOK_PRELOAD,
+        '    "chrome://browser/content/ZenUIManager.mjs",',
+        insert_after=True,
+        check_only=check_only,
+    )
+
+    return issues
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Apply Min Browser fork overlay")
+    parser.add_argument("--check", action="store_true", help="Verify overlay state without modifying files")
+    parser.add_argument("--branding", action="store_true", help="Also regenerate branding icons in configs/branding/release/")
+    args = parser.parse_args()
+
+    brand = json.loads(BRAND_JSON.read_text(encoding="utf-8"))
+
+    issues: list[str] = []
+    issues += apply_surfer_json(brand, check_only=args.check)
+    issues += apply_mozconfig(brand, check_only=args.check)
+    issues += apply_prefs(check_only=args.check)
+    issues += apply_ui_and_js(check_only=args.check)
+
+    if args.branding and not args.check:
+        subprocess.run([sys.executable, str(FORK_DIR / "generate-branding.py")], check=True)
+
+    if issues:
+        print("\n[apply] CHECK FAILED / ISSUES FOUND:", file=sys.stderr)
+        for item in issues:
+            print(f"  - {item}", file=sys.stderr)
+        sys.exit(1)
+
+    if args.check:
+        print("[apply] CHECK PASSED — all Min Browser hooks, branding config, prefs, and UI files are in sync.")
+    else:
+        print("[apply] Done — Min Browser overlay applied cleanly.")
+
+
+if __name__ == "__main__":
+    main()

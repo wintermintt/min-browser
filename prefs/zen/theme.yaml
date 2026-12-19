@@ -6,7 +6,7 @@
   value: "AccentColor"
 
 - name: zen.theme.content-element-separation
-  value: 8
+  value: 4
 
 - name: zen.theme.dark-mode-bias
   value: 0.3
@@ -21,13 +21,13 @@
   value: "@IS_TWILIGHT@"
 
 - name: zen.theme.acrylic-urlbar
-  value: true
+  value: false
   cpptype: bool
   mirror: once
   type: static
 
 - name: zen.theme.acrylic-sidebar
-  value: "@IS_TWILIGHT@"
+  value: false
   cpptype: bool
   mirror: once
   type: static

@@ -1,0 +1,179 @@
+name: Min Browser — Windows x64 Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish Windows installer, portable ZIP & MAR to GitHub Releases"
+        type: boolean
+        required: false
+        default: true
+      use_sccache:
+        description: "Enable sccache backed by GitHub Actions cache (faster rebuilds)"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Min Browser (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 360
+    env:
+      SURFER_COMPAT: x86_64
+      ZEN_RELEASE: 1
+      ZEN_DISABLE_LTO: 1
+      ZEN_GA_DISABLE_PGO: 1
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      SCCACHE_GHA_ENABLED: ${{ inputs.use_sccache && 'true' || 'false' }}
+
+    steps:
+      - name: Maximize free disk space on Windows runner
+        shell: pwsh
+        run: |
+          Write-Host "Disk space before cleanup:"
+          Get-PSDrive C | Select-Object Name, @{N='FreeGB';E={[math]::Round($_.Free/1GB,1)}}
+          $paths = @(
+            "C:\Android",
+            "C:\Program Files (x86)\Android",
+            "C:\ghcup",
+            "C:\msys64",
+            "C:\Strawberry",
+            "C:\ProgramData\ChocolateyHttpCache"
+          )
+          foreach ($p in $paths) {
+            if (Test-Path $p) {
+              Remove-Item -Path $p -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }
+          Write-Host "Disk space after cleanup:"
+          Get-PSDrive C | Select-Object Name, @{N='FreeGB';E={[math]::Round($_.Free/1GB,1)}}
+
+      - name: Checkout Min Browser fork
+        uses: actions/checkout@v4
+        with:
+          ref: min
+          submodules: recursive
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Min Browser fork overlay
+        shell: pwsh
+        run: |
+          pip install pyyaml
+          python fork/apply.py --check
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: Setup sccache (GitHub Actions cache)
+        if: ${{ inputs.use_sccache }}
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Expose GitHub Actions cache env for sccache
+        if: ${{ inputs.use_sccache }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env['ACTIONS_CACHE_URL']);
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env['ACTIONS_RUNTIME_TOKEN']);
+
+      - name: Install MozillaBuild on runner
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\mozilla-build\msys2\usr\bin\bash.exe")) {
+            Invoke-WebRequest -Uri "https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe" -OutFile "$env:TEMP\MozillaBuildSetup.exe" -UseBasicParsing
+            Start-Process -FilePath "$env:TEMP\MozillaBuildSetup.exe" -ArgumentList "/S /D=C:\mozilla-build" -Wait
+            Remove-Item "$env:TEMP\MozillaBuildSetup.exe" -Force -ErrorAction SilentlyContinue
+          }
+          echo "MOZILLABUILD=C:\mozilla-build" >> $env:GITHUB_ENV
+          echo "C:\mozilla-build\bin" >> $env:GITHUB_PATH
+          echo "C:\mozilla-build\msys2\usr\bin" >> $env:GITHUB_PATH
+
+      - name: Setup Rust toolchain from rust-toolchain.toml
+        shell: pwsh
+        run: |
+          $toml = Get-Content rust-toolchain.toml -Raw
+          if ($toml -match 'channel\s*=\s*"([^"]+)"') {
+            $ch = $Matches[1]
+            rustup toolchain install $ch --profile minimal
+            rustup default $ch
+          }
+          rustup target add x86_64-pc-windows-msvc
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Read version metadata
+        id: meta
+        shell: pwsh
+        run: |
+          $s = Get-Content surfer.json -Raw | ConvertFrom-Json
+          $ff = $s.version.version
+          $zen = $s.brands.release.release.displayVersion
+          $tag = "v$zen-min-$(Get-Date -Format 'yyyyMMdd')"
+          echo "ff_ver=$ff" >> $env:GITHUB_OUTPUT
+          echo "zen_ver=$zen" >> $env:GITHUB_OUTPUT
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Configure Surfer CI brand
+        run: npm run surfer -- ci --brand release --display-version "${{ steps.meta.outputs.zen_ver }}"
+
+      - name: Download Firefox engine
+        run: npm run download
+
+      - name: Import patches, prefs, and Min branding
+        run: npm run import -- --verbose
+
+      - name: Bootstrap Mozilla build toolchain
+        run: npm run bootstrap
+
+      - name: Build Min Browser
+        run: npm run build
+
+      - name: Package installer, portable ZIP & MAR
+        run: npm run package
+
+      - name: Collect release artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release-artifacts -Force | Out-Null
+          Get-ChildItem dist -File | ForEach-Object {
+            Write-Host "Found dist artifact: $($_.Name) ($([math]::Round($_.Length/1MB,1)) MB)"
+            Copy-Item $_.FullName -Destination release-artifacts/
+          }
+          if (Test-Path "release-artifacts/output.mar") {
+            Move-Item "release-artifacts/output.mar" "release-artifacts/windows.mar" -Force
+          }
+          Get-ChildItem release-artifacts | Select-Object Name, Length
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: min-browser-win64-${{ steps.meta.outputs.tag }}
+          path: release-artifacts/*
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.create_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Min Browser ${{ steps.meta.outputs.zen_ver }} (Firefox ${{ steps.meta.outputs.ff_ver }})"
+          body: |
+            Minimalist personal fork of Zen Browser built for Windows x64.
+            - **Upstream Zen:** `${{ steps.meta.outputs.zen_ver }}`
+            - **Firefox / Gecko Engine:** `${{ steps.meta.outputs.ff_ver }}`
+            - **Kept:** Vertical Tabs, Compact Mode, Pinned/Essentials, Workspaces, Firefox Sync, Free AI Chatbot Sidebar
+            - **Stripped:** Boosts, Mods, Glance, Split View, Share, Acrylic/Mica GPU blur, Telemetry/Pocket bloat, cluttered context menus
+          files: release-artifacts/*

@@ -3,10 +3,10 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 - name: zen.splitView.enable-tab-drop
-  value: true
+  value: false
 
 - name: zen.splitView.enable-tab-click-split
-  value: true
+  value: false
 
 - name: zen.splitView.min-resize-width
   value: 10
@@ -15,7 +15,7 @@
   value: 24
 
 - name: zen.splitView.enable-drag-over-split
-  value: true
+  value: false
 
 - name: zen.splitView.drag-over-split-delayMC
   value: 500
