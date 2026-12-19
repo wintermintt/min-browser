@@ -32,6 +32,14 @@ jobs:
       SCCACHE_GHA_ENABLED: ${{ inputs.use_sccache && 'true' || 'false' }}
 
     steps:
+      - name: Configure Git for Windows long paths & LF patches
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+          git config --global user.name "min-browser-bot"
+          git config --global user.email "min-browser-bot@users.noreply.github.com"
+
       - name: Maximize free disk space on Windows runner
         shell: pwsh
         run: |
@@ -43,7 +51,8 @@ jobs:
             "C:\ghcup",
             "C:\msys64",
             "C:\Strawberry",
-            "C:\ProgramData\ChocolateyHttpCache"
+            "C:\ProgramData\ChocolateyHttpCache",
+            "C:\hostedtoolcache\windows\CodeQL"
           )
           foreach ($p in $paths) {
             if (Test-Path $p) {
@@ -64,10 +73,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify Min Browser fork overlay
+      - name: Ensure python3 shim & install Python dependencies
         shell: pwsh
         run: |
-          pip install pyyaml
+          $py = (Get-Command python).Source
+          $pyDir = Split-Path $py -Parent
+          $py3 = Join-Path $pyDir "python3.exe"
+          if (-not (Test-Path $py3)) {
+            Copy-Item $py $py3 -Force
+          }
+          python -m pip install --upgrade pip
+          python -m pip install pyyaml -r requirements.txt
           python fork/apply.py --check
 
       - name: Setup Node.js
@@ -78,22 +94,25 @@ jobs:
 
       - name: Setup sccache (GitHub Actions cache)
         if: ${{ inputs.use_sccache }}
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Expose GitHub Actions cache env for sccache
         if: ${{ inputs.use_sccache }}
         uses: actions/github-script@v7
         with:
           script: |
-            core.exportVariable('ACTIONS_CACHE_URL', process.env['ACTIONS_CACHE_URL']);
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env['ACTIONS_RUNTIME_TOKEN']);
+            core.exportVariable('ACTIONS_CACHE_URL', process.env['ACTIONS_CACHE_URL'] || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env['ACTIONS_RUNTIME_TOKEN'] || '');
 
-      - name: Install MozillaBuild on runner
+      - name: Install MozillaBuild on runner (fast 7-Zip unpack)
         shell: pwsh
         run: |
           if (-not (Test-Path "C:\mozilla-build\msys2\usr\bin\bash.exe")) {
             Invoke-WebRequest -Uri "https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe" -OutFile "$env:TEMP\MozillaBuildSetup.exe" -UseBasicParsing
-            Start-Process -FilePath "$env:TEMP\MozillaBuildSetup.exe" -ArgumentList "/S /D=C:\mozilla-build" -Wait
+            New-Item -ItemType Directory -Path "C:\mozilla-build" -Force | Out-Null
+            & 7z x "$env:TEMP\MozillaBuildSetup.exe" "-oC:\mozilla-build" -y | Out-Null
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            New-Item -ItemType Directory -Path "C:\mozilla-build\msys2\tmp" -Force | Out-Null
             Remove-Item "$env:TEMP\MozillaBuildSetup.exe" -Force -ErrorAction SilentlyContinue
           }
           echo "MOZILLABUILD=C:\mozilla-build" >> $env:GITHUB_ENV
@@ -129,11 +148,21 @@ jobs:
       - name: Configure Surfer CI brand
         run: npm run surfer -- ci --brand release --display-version "${{ steps.meta.outputs.zen_ver }}"
 
+      - name: Fetch site search dump (optional)
+        shell: pwsh
+        run: |
+          bash scripts/fetch-site-search-dump.sh
+          if ($LASTEXITCODE -ne 0) { Write-Warning "Site search dump fetch skipped; using bundled list." }
+
       - name: Download Firefox engine
         run: npm run download
 
       - name: Import patches, prefs, and Min branding
         run: npm run import -- --verbose
+
+      - name: Copy en-US Zen localization files
+        shell: pwsh
+        run: python scripts/copy_language_pack.py en-US
 
       - name: Bootstrap Mozilla build toolchain
         run: npm run bootstrap
