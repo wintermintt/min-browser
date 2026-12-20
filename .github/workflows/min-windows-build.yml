@@ -139,10 +139,6 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Patch Surfer Windows MSYS2 paths
-        shell: pwsh
-        run: python fork/scripts/patch-surfer-win.py
-
       - name: Read version metadata
         id: meta
         shell: pwsh
@@ -215,6 +211,7 @@ jobs:
           $mozSccache = Join-Path $env:USERPROFILE ".mozbuild\sccache\sccache.exe"
           Write-Host "sccache-action binary: $actionSccache ($(& $actionSccache --version))"
           if (Test-Path (Split-Path $mozSccache -Parent)) {
+            Get-Process sccache -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Copy-Item -LiteralPath $actionSccache -Destination $mozSccache -Force
             Write-Host "Updated .mozbuild sccache: $mozSccache ($(& $mozSccache --version))"
           } else {
@@ -223,6 +220,10 @@ jobs:
 
       - name: Build Min Browser
         run: npm run build
+
+      - name: Patch Surfer Windows MSYS2 paths
+        shell: pwsh
+        run: python fork/scripts/patch-surfer-win.py
 
       - name: Package installer, portable ZIP & MAR
         shell: pwsh
