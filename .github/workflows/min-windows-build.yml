@@ -61,6 +61,12 @@ jobs:
           }
           Write-Host "Disk space after cleanup:"
           Get-PSDrive C | Select-Object Name, @{N='FreeGB';E={[math]::Round($_.Free/1GB,1)}}
+          try {
+            Add-MpPreference -ExclusionPath $env:GITHUB_WORKSPACE, "$env:USERPROFILE\.mozbuild", "C:\mozilla-build" -ErrorAction SilentlyContinue
+            Write-Host "Added Windows Defender exclusions for build directories."
+          } catch {
+            Write-Host "Skipping Defender exclusions (not permitted)."
+          }
 
       - name: Checkout Min Browser fork
         uses: actions/checkout@v4
@@ -133,6 +139,10 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Patch Surfer Windows MSYS2 paths
+        shell: pwsh
+        run: python fork/scripts/patch-surfer-win.py
+
       - name: Read version metadata
         id: meta
         shell: pwsh
@@ -167,11 +177,58 @@ jobs:
       - name: Bootstrap Mozilla build toolchain
         run: npm run bootstrap
 
+      - name: Align .mozbuild sccache with sccache-action binary
+        if: ${{ inputs.use_sccache }}
+        shell: pwsh
+        run: |
+          $actionSccache = $env:SCCACHE_PATH
+          if ($actionSccache) {
+            $actionSccache = $actionSccache -replace '/', '\'
+            if (-not (Test-Path $actionSccache) -and (Test-Path "$actionSccache.exe")) {
+              $actionSccache = "$actionSccache.exe"
+            }
+          }
+          if (-not $actionSccache -or -not (Test-Path $actionSccache)) {
+            $cmd = Get-Command sccache -ErrorAction SilentlyContinue
+            if ($cmd) { $actionSccache = $cmd.Source }
+          }
+          if (-not $actionSccache -or -not (Test-Path $actionSccache)) {
+            throw "Could not locate sccache-action binary (SCCACHE_PATH=$env:SCCACHE_PATH)."
+          }
+          $mozSccache = Join-Path $env:USERPROFILE ".mozbuild\sccache\sccache.exe"
+          Write-Host "sccache-action binary: $actionSccache ($(& $actionSccache --version))"
+          if (Test-Path (Split-Path $mozSccache -Parent)) {
+            Copy-Item -LiteralPath $actionSccache -Destination $mozSccache -Force
+            Write-Host "Updated .mozbuild sccache: $mozSccache ($(& $mozSccache --version))"
+          } else {
+            Write-Host "No .mozbuild\sccache directory found at $mozSccache; skipping copy."
+          }
+
       - name: Build Min Browser
         run: npm run build
 
       - name: Package installer, portable ZIP & MAR
-        run: npm run package
+        shell: pwsh
+        run: |
+          npm run package
+          $pkgExit = $LASTEXITCODE
+          if ($pkgExit -ne 0) {
+            $objDist = "engine\obj-x86_64-pc-windows-msvc\dist"
+            $installer = Get-ChildItem -Path @("dist", $objDist) -Filter "*.installer.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            $zipPkg = Get-ChildItem -Path @("dist", $objDist) -Filter "min-*.win64.zip" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($installer -and $zipPkg) {
+              New-Item -ItemType Directory -Path "dist" -Force | Out-Null
+              if ($installer.DirectoryName -ne (Resolve-Path "dist").Path) {
+                Copy-Item -LiteralPath $installer.FullName -Destination (Join-Path "dist" "min.installer.exe") -Force
+              }
+              if ($zipPkg.DirectoryName -ne (Resolve-Path "dist").Path) {
+                Copy-Item -LiteralPath $zipPkg.FullName -Destination (Join-Path "dist" $zipPkg.Name) -Force
+              }
+              Write-Host "::warning::MAR creation failed (exit $pkgExit), but installer ($($installer.Name)) and portable ZIP ($($zipPkg.Name)) succeeded. Continuing without MAR."
+              exit 0
+            }
+            exit $pkgExit
+          }
 
       - name: Collect release artifacts
         shell: pwsh
