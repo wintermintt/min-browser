@@ -165,7 +165,24 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Warning "Site search dump fetch skipped; using bundled list." }
 
       - name: Download Firefox engine
-        run: npm run download
+        shell: pwsh
+        run: |
+          $maxAttempts = 3
+          $ok = $false
+          for ($i = 1; $i -le $maxAttempts; $i++) {
+            Write-Host "Download Firefox engine (attempt $i/$maxAttempts)..."
+            npm run download
+            if ($LASTEXITCODE -eq 0) {
+              $ok = $true
+              break
+            }
+            Write-Host "::warning::npm run download failed on attempt $i/$maxAttempts (exit $LASTEXITCODE). Cleaning partial archive and retrying in 10s..."
+            Remove-Item -Path ".surfer\engine", "engine" -Recurse -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 10
+          }
+          if (-not $ok) {
+            exit 1
+          }
 
       - name: Import patches, prefs, and Min branding
         run: npm run import -- --verbose
