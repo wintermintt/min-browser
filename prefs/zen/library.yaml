@@ -9,7 +9,7 @@
   value: "history"
 
 - name: zen.library.hidden-tabs
-  value: ""
+  value: "boosts"
 
 - name: zen.library.history.closed-tabs
   value: false

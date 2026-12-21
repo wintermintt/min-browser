@@ -49,6 +49,7 @@ if ($LASTEXITCODE -ne 0) {
         "src/zen/common/styles/zen-theme.css",
         "src/zen/common/ZenPreloadedScripts.js",
         "src/zen/settings/zen-settings-window.css",
+        "src/zen/library/zen-library.css",
         "src/zen/about/zen-about.css",
         "src/browser/themes/shared/preferences/zen-preferences.css",
         "prefs"

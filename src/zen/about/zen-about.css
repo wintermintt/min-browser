@@ -260,4 +260,9 @@
 #zen-about-donate {
   display: none !important;
 }
+
+:root {
+  background: light-dark(#f4f4f5, #141416) !important;
+  color: light-dark(#18181b, #f4f4f5) !important;
+}
 /* <<< MIN-FORK-CSS <<< */

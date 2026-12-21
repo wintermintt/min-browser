@@ -35,6 +35,7 @@ overrides:
   # === STRIP: Unwanted Zen Features (Boosts, Glance, Split View, Welcome) ===
   zen.boosts.enabled: false
   zen.boosts.dissolve-on-zap: false
+  zen.library.hidden-tabs: '"boosts"'
   zen.glance.enable-contextmenu-search: false
   zen.glance.open-essential-external-links: false
   zen.glance.activation-modifiers: '"none"'
