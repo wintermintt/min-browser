@@ -207,8 +207,9 @@ def apply_prefs(check_only: bool) -> list[str]:
         updated = content
         for pref_name, desired_val in overrides.items():
             # Match a pref block starting with `- name: <pref_name>` and update its `value:` line
+            # while preserving whitespace before inline `#` comments.
             block_re = re.compile(
-                rf"(^- name:\s*{re.escape(pref_name)}\s*\n(?:(?!^- name:).*?\n)*?^\s+value:\s*)([^\n#]+)((?:(?!^- name:).*?\n)*)",
+                rf"(^- name:\s*{re.escape(pref_name)}\s*\n(?:(?!^- name:).*?\n)*?^\s+value:\s*)([^\n#]*?)(?=[ \t]*(?:#|\r?\n|$))((?:(?!^- name:).*?\n)*)",
                 flags=re.M,
             )
             val_str = format_yaml_scalar(desired_val)
@@ -216,6 +217,9 @@ def apply_prefs(check_only: bool) -> list[str]:
             def _repl(match: re.Match) -> str:
                 found_overrides.add(pref_name)
                 prefix, old_val, suffix = match.group(1), match.group(2).strip(), match.group(3)
+                # Ensure a space separates the value from any immediately following inline `#` comment
+                if suffix.startswith("#"):
+                    suffix = " " + suffix
                 # If upstream tied value to "@cond", strip its `condition:` line so our explicit value applies unconditionally
                 if old_val in ('"@cond"', "'@cond'", "@cond"):
                     suffix = re.sub(r"^\s+condition:.*\n?", "", suffix, flags=re.M)
@@ -272,6 +276,41 @@ def apply_prefs(check_only: bool) -> list[str]:
             print(f"[apply] Wrote {generated_file.relative_to(ROOT)}")
     elif not check_only:
         print(f"[apply] {generated_file.relative_to(ROOT)} already up to date")
+
+    # Verify no glued inline comments (`value: 0# comment`) and verify parsed YAML types match overrides
+    def _expected_type(v):
+        if isinstance(v, bool):
+            return bool
+        if isinstance(v, int):
+            return int
+        if isinstance(v, float):
+            return float
+        if isinstance(v, str):
+            return str
+        return type(v)
+
+    all_yaml_files = sorted(prefs_root.rglob("*.yaml"))
+    for yf in all_yaml_files:
+        raw_text = yf.read_text(encoding="utf-8")
+        for line_no, line in enumerate(raw_text.splitlines(), 1):
+            if re.search(r"^\s+value:\s*\S+#", line):
+                issues.append(
+                    f"{yf.relative_to(ROOT)}:{line_no}: glued '#' comment on value line: {line.strip()}"
+                )
+        parsed = load_yaml_file(yf)
+        if not isinstance(parsed, list):
+            continue
+        for entry in parsed:
+            if not isinstance(entry, dict):
+                continue
+            pname = entry.get("name")
+            if pname in overrides:
+                exp_t = _expected_type(overrides[pname])
+                act_v = entry.get("value")
+                if type(act_v) is not exp_t:
+                    issues.append(
+                        f"{yf.relative_to(ROOT)}: pref {pname!r} parsed as {type(act_v).__name__} ({act_v!r}), expected {exp_t.__name__}"
+                    )
 
     return issues
 
