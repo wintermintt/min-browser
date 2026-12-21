@@ -1193,6 +1193,9 @@
   --zen-settings-separator-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
   --zen-settings-sidebar-border-color: light-dark(rgba(30, 45, 26, 0.14), rgba(220, 236, 206, 0.10)) !important;
   --zen-settings-hover-background: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+  --zen-settings-button-background: light-dark(rgba(63, 106, 52, 0.10), rgba(139, 195, 121, 0.12)) !important;
+  --zen-settings-button-background-hover: light-dark(rgba(63, 106, 52, 0.18), rgba(139, 195, 121, 0.19)) !important;
+  --zen-settings-heart-color: light-dark(#3f6a34, #8bc379) !important;
   --zen-settings-text-color: light-dark(#1d2b19, #eaf2e3) !important;
   --zen-settings-muted-color: light-dark(#44563d, #a3b89b) !important;
   --color-accent-primary: light-dark(#3f6a34, #8bc379) !important;
@@ -1213,6 +1216,11 @@
   border-inline-end: 1px solid var(--zen-settings-sidebar-border-color) !important;
   box-shadow: none !important;
   color: light-dark(#1d2b19, #eaf2e3) !important;
+}
+
+#zen-settings-filter-box {
+  background: light-dark(rgba(233, 239, 222, 0.55), rgba(220, 236, 206, 0.10)) !important;
+  border: 1px solid light-dark(rgba(30, 45, 26, 0.16), rgba(220, 236, 206, 0.14)) !important;
 }
 
 #zen-settings-sidebar .zen-settings-category {

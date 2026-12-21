@@ -331,7 +331,8 @@ html|setting-group:is([data-subcategory="layout"], [groupid="support"], [groupid
 
 /* >>> MIN-FORK-CSS >>> */
 #category-zen-marketplace,
-#category-sync {
+#category-sync,
+#policies-container {
   display: none !important;
 }
 

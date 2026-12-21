@@ -174,7 +174,29 @@ def main() -> None:
     watermark = render_wizard_watermark(main_logo, bg_hex)
     watermark.save(BRANDING_DIR / "wizWatermark.bmp", format="BMP")
 
-    print(f"[min-branding] Generated all Min Browser icons in {BRANDING_DIR}")
+    # Content branding logos (Settings / About / Private Browsing)
+    content_dir = BRANDING_DIR / "content"
+    content_dir.mkdir(parents=True, exist_ok=True)
+    main_logo.resize((192, 192), Image.Resampling.LANCZOS).save(content_dir / "about-logo.png")
+    main_logo.resize((384, 384), Image.Resampling.LANCZOS).save(content_dir / "about-logo@2x.png")
+    private_logo.resize((192, 192), Image.Resampling.LANCZOS).save(content_dir / "about-logo-private.png")
+    private_logo.resize((384, 384), Image.Resampling.LANCZOS).save(content_dir / "about-logo-private@2x.png")
+
+    def make_svg(bg: str, fg: str, is_private: bool = False) -> str:
+        ring = "rgba(167,139,250,0.35)" if is_private else "rgba(255,255,255,0.14)"
+        dot = '<circle cx="199" cy="56" r="14" fill="#a78bfa"/>' if is_private else ""
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">\n'
+            f'  <rect x="15" y="15" width="226" height="226" rx="61" fill="{bg}" stroke="{ring}" stroke-width="4"/>\n'
+            f'  <path d="M67 179V77l61 66 61-66v102" fill="none" stroke="{fg}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>\n'
+            f'  {dot}\n'
+            '</svg>\n'
+        )
+
+    (content_dir / "about-logo.svg").write_text(make_svg(bg_hex, fg_hex, False), encoding="utf-8")
+    (content_dir / "about-logo-private.svg").write_text(make_svg(pb_hex, fg_hex, True), encoding="utf-8")
+
+    print(f"[min-branding] Generated all Min Browser icons in {BRANDING_DIR} and {content_dir}")
 
 
 if __name__ == "__main__":

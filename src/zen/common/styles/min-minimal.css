@@ -116,6 +116,49 @@
   menupopup menu {
     padding-block: 4px !important;
   }
+
+  /* Generous top-right hover hotspot for Minimize / Maximize / Close controls */
+  #min-window-controls-hotspot {
+    position: fixed;
+    top: 0;
+    inset-inline-end: 0;
+    width: 156px;
+    height: 22px;
+    z-index: 2147483640;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 3px 14px 0 0;
+  }
+
+  #min-window-controls-hotspot::after {
+    content: "";
+    width: 36px;
+    height: 3px;
+    border-radius: 99px;
+    background: light-dark(rgba(30, 45, 26, 0.24), rgba(220, 236, 206, 0.24));
+    pointer-events: none;
+  }
+
+  :root[inDOMFullscreen="true"] #min-window-controls-hotspot,
+  #min-window-controls-hotspot[data-expanded="true"] {
+    pointer-events: none !important;
+    opacity: 0 !important;
+  }
+
+  #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
+    transition-delay: 0s !important;
+  }
+
+  #zen-appcontent-navbar-wrapper .titlebar-button:hover {
+    background-color: light-dark(rgba(34, 58, 26, 0.12), rgba(220, 236, 206, 0.14)) !important;
+  }
+
+  #zen-appcontent-navbar-wrapper .titlebar-close:hover {
+    background-color: #d93838 !important;
+    color: #ffffff !important;
+  }
 }
 
 /* ============================================================================
@@ -350,5 +393,35 @@
   #sidebar-box {
     background-color: light-dark(#f3f6ee, #182019) !important;
     border-inline-start: 1px solid light-dark(rgba(30, 45, 26, 0.12), rgba(220, 236, 206, 0.10)) !important;
+  }
+
+  /* Override Windows 11 Mica gray popup chrome so appMenu & menus match green theme */
+  menupopup,
+  panel[type="arrow"]:not(#feature-callout) {
+    appearance: none !important;
+    --panel-background: light-dark(#edf2e4, #1b251c) !important;
+    --panel-background-color: light-dark(#edf2e4, #1b251c) !important;
+    --arrowpanel-background: light-dark(#edf2e4, #1b251c) !important;
+    --panel-color: light-dark(#1d2b19, #eaf2e3) !important;
+    --arrowpanel-color: light-dark(#1d2b19, #eaf2e3) !important;
+    --panel-border-color: light-dark(rgba(30, 45, 26, 0.16), rgba(220, 236, 206, 0.14)) !important;
+    --arrowpanel-border-color: light-dark(rgba(30, 45, 26, 0.16), rgba(220, 236, 206, 0.14)) !important;
+    --panel-separator-color: light-dark(rgba(30, 45, 26, 0.12), rgba(220, 236, 206, 0.12)) !important;
+  }
+
+  menupopup::part(content),
+  panel[type="arrow"]:not(#feature-callout)::part(content) {
+    background: light-dark(#edf2e4, #1b251c) !important;
+    color: light-dark(#1d2b19, #eaf2e3) !important;
+    border: 1px solid light-dark(rgba(30, 45, 26, 0.16), rgba(220, 236, 206, 0.14)) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 6px 20px light-dark(rgba(20, 35, 16, 0.16), rgba(0, 0, 0, 0.42)) !important;
+  }
+
+  #appMenu-popup .subviewbutton:not([disabled]):hover,
+  panelview .subviewbutton:not([disabled]):hover,
+  menupopup menuitem:not([disabled])[_moz-menuactive="true"],
+  menupopup menu:not([disabled])[_moz-menuactive="true"] {
+    background-color: light-dark(rgba(63, 106, 52, 0.13), rgba(139, 195, 121, 0.16)) !important;
   }
 }

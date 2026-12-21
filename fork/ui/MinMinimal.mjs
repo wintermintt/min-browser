@@ -104,12 +104,68 @@ function attachMenuCleaners() {
   }
 }
 
+function setupWindowControlsHotspot() {
+  if (Services.appinfo.OS === "Darwin") {
+    return;
+  }
+  if (!isPrefEnabled("zen.view.hide-window-controls", true)) {
+    return;
+  }
+  if (document.getElementById("min-window-controls-hotspot")) {
+    return;
+  }
+  const navbar = document.getElementById("zen-appcontent-navbar-wrapper");
+  if (!navbar) {
+    return;
+  }
+
+  const hotspot = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
+  hotspot.id = "min-window-controls-hotspot";
+  document.documentElement.appendChild(hotspot);
+
+  let hideTimer = null;
+
+  const showControls = () => {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    navbar.setAttribute("zen-has-hover", "true");
+    hotspot.setAttribute("data-expanded", "true");
+  };
+
+  const scheduleHideControls = () => {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+    }
+    hideTimer = setTimeout(() => {
+      hideTimer = null;
+      if (navbar.hasAttribute("has-popup-menu")) {
+        return;
+      }
+      navbar.removeAttribute("zen-has-hover");
+      hotspot.removeAttribute("data-expanded");
+    }, 220);
+  };
+
+  hotspot.addEventListener("mouseenter", showControls);
+  navbar.addEventListener("mouseenter", showControls);
+  navbar.addEventListener("mouseleave", scheduleHideControls);
+
+  navbar.addEventListener("mouseup", event => {
+    if (event.target?.closest?.(".titlebar-button")) {
+      scheduleHideControls();
+    }
+  });
+}
+
 function applyMinimalWindowPolish() {
   if (!isPrefEnabled("min.minimal.enabled", true)) {
     return;
   }
   document.documentElement.setAttribute("min-minimal", "true");
   attachMenuCleaners();
+  setupWindowControlsHotspot();
 }
 
 if (document.readyState === "loading") {
@@ -118,4 +174,7 @@ if (document.readyState === "loading") {
   applyMinimalWindowPolish();
 }
 
-window.addEventListener("load", attachMenuCleaners, { once: true });
+window.addEventListener("load", () => {
+  attachMenuCleaners();
+  setupWindowControlsHotspot();
+}, { once: true });
