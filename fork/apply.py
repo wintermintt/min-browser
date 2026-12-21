@@ -34,6 +34,8 @@ HOOK_CSS = "%include min-minimal.css"
 HOOK_JAR_JS = "        content/browser/MinMinimal.mjs                                          (../../zen/common/modules/MinMinimal.mjs)"
 HOOK_JAR_CSS = "        content/browser/zen-styles/min-minimal.css                              (../../zen/common/styles/min-minimal.css)"
 HOOK_PRELOAD = '    "chrome://browser/content/MinMinimal.mjs",'
+HOOK_SETTINGS_JAR = "        content/browser/zen-components/windows/settings/MinUnifiedSettings.mjs                  (../../zen/settings/MinUnifiedSettings.mjs)"
+HOOK_SETTINGS_SCRIPT = '  <html:script type="module" src="chrome://browser/content/zen-components/windows/settings/MinUnifiedSettings.mjs"/>'
 
 MOZCONFIG_BEGIN = "# >>> MIN-FORK-OPTIONS >>>"
 MOZCONFIG_END = "# <<< MIN-FORK-OPTIONS <<<"
@@ -415,6 +417,38 @@ def apply_ui_and_js(check_only: bool) -> list[str]:
         check_only=check_only,
     )
 
+    # 4b. Sync & hook MinUnifiedSettings.mjs into the Min Settings window
+    issues += sync_file(
+        FORK_DIR / "ui" / "MinUnifiedSettings.mjs",
+        ROOT / "src" / "zen" / "settings" / "MinUnifiedSettings.mjs",
+        check_only,
+    )
+    settings_jar = ROOT / "src" / "zen" / "settings" / "jar.inc.mn"
+    issues += ensure_line_hook(
+        settings_jar,
+        HOOK_SETTINGS_JAR,
+        "        content/browser/zen-components/windows/settings/ZenSettingsWindow.mjs                   (../../zen/settings/ZenSettingsWindow.mjs)",
+        insert_after=True,
+        check_only=check_only,
+    )
+    settings_xhtml = ROOT / "src" / "zen" / "settings" / "zen-settings-window.inc.xhtml"
+    issues += ensure_line_hook(
+        settings_xhtml,
+        HOOK_SETTINGS_SCRIPT,
+        '  <html:script type="module" src="chrome://browser/content/zen-components/windows/settings/ZenSettingsWindow.mjs"/>',
+        insert_after=True,
+        check_only=check_only,
+    )
+    # Widen default Settings window from 760 to 920 to comfortably fit embedded panes
+    if settings_xhtml.exists():
+        sx_text = settings_xhtml.read_text(encoding="utf-8")
+        if 'width="760"' in sx_text:
+            if check_only:
+                issues.append("src/zen/settings/zen-settings-window.inc.xhtml: width is still 760, expected 920")
+            else:
+                settings_xhtml.write_text(sx_text.replace('width="760"', 'width="920"', 1), encoding="utf-8")
+                print("[apply] Updated default Settings window width to 920")
+
     # 5. Strip Boosts UI, hide Zen Donate/Mods/Sync & unify Settings/About with Min palette
     css_patches = [
         (
@@ -427,7 +461,8 @@ zen-library-boosts-section {
         (
             ROOT / "src" / "zen" / "settings" / "zen-settings-window.css",
             """#zen-settings-links [data-action="open-donate"],
-#zen-settings-links [data-action="open-mods"] {
+#zen-settings-links [data-action="open-mods"],
+#zen-settings-links [data-action="open-more-settings"] {
   display: none !important;
 }
 
@@ -450,6 +485,40 @@ zen-library-boosts-section {
 #zen-settings-sidebar {
   border-inline-end: 1px solid var(--zen-settings-sidebar-border-color) !important;
   box-shadow: none !important;
+}
+
+#zen-settings-firefox-links .zen-settings-category[aria-selected="true"] {
+  background: var(--zen-settings-hover-background) !important;
+  font-weight: 600 !important;
+}
+
+#min-embedded-prefs-wrapper {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--zen-settings-background);
+}
+
+#min-embedded-prefs-wrapper[hidden] {
+  display: none !important;
+}
+
+#min-embedded-prefs {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: var(--zen-settings-background);
+}
+
+:root.min-embedded-active #zen-settings-header {
+  padding-bottom: 8px;
+}
+
+:root.min-embedded-active #zen-settings-title {
+  margin: 0;
 }""",
         ),
         (

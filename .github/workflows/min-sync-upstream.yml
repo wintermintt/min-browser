@@ -66,7 +66,7 @@ jobs:
 
           if [ $MERGE_EXIT -ne 0 ]; then
             echo "Resetting upstream-owned overlay targets before re-applying fork/apply.py..."
-            for path in surfer.json configs/common/mozconfig src/zen/common/jar.inc.mn src/zen/common/styles/zen-theme.css src/zen/common/ZenPreloadedScripts.js src/zen/library/zen-library.css src/zen/settings/zen-settings-window.css src/zen/about/zen-about.css src/browser/themes/shared/preferences/zen-preferences.css prefs; do
+            for path in surfer.json configs/common/mozconfig src/zen/common/jar.inc.mn src/zen/common/styles/zen-theme.css src/zen/common/ZenPreloadedScripts.js src/zen/library/zen-library.css src/zen/settings/jar.inc.mn src/zen/settings/zen-settings-window.inc.xhtml src/zen/settings/zen-settings-window.css src/zen/about/zen-about.css src/browser/themes/shared/preferences/zen-preferences.css prefs; do
               git checkout upstream/dev -- "$path" || true
             done
           fi
