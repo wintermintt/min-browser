@@ -432,16 +432,16 @@ zen-library-boosts-section {
 }
 
 :root {
-  --zen-settings-sidebar-background: light-dark(#f4f4f5, #141416) !important;
+  --zen-settings-sidebar-background: light-dark(#e9e9e9, #141416) !important;
   --zen-settings-sidebar-translucent-background: transparent !important;
   --zen-settings-sidebar-tint-shadow: none !important;
-  --zen-settings-background: light-dark(#fafafa, #18181b) !important;
-  --zen-settings-sticky-background: light-dark(#fafafa, #18181b) !important;
-  --zen-settings-card-background: light-dark(#ffffff, #1f1f23) !important;
-  --zen-settings-win-card-background: light-dark(#ffffff, #1f1f23) !important;
+  --zen-settings-background: light-dark(#f3f3f4, #1a1a1d) !important;
+  --zen-settings-sticky-background: light-dark(#f3f3f4, #1a1a1d) !important;
+  --zen-settings-card-background: light-dark(#ffffff, #222226) !important;
+  --zen-settings-win-card-background: light-dark(#ffffff, #222226) !important;
   --zen-settings-win-card-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
   --zen-settings-separator-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-sidebar-border-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.07)) !important;
+  --zen-settings-sidebar-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
   --zen-settings-hover-background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
   --zen-settings-text-color: light-dark(#18181b, #f4f4f5) !important;
   --zen-settings-muted-color: light-dark(#52525b, #a1a1aa) !important;
@@ -459,7 +459,7 @@ zen-library-boosts-section {
 }
 
 :root {
-  background: light-dark(#f4f4f5, #141416) !important;
+  background: light-dark(#e9e9e9, #141416) !important;
   color: light-dark(#18181b, #f4f4f5) !important;
 }""",
         ),
@@ -471,10 +471,10 @@ zen-library-boosts-section {
 }
 
 :root {
-  --background-color-canvas: light-dark(#fafafa, #18181b) !important;
-  --in-content-page-background: light-dark(#fafafa, #18181b) !important;
-  --background-color-box: light-dark(#ffffff, #1f1f23) !important;
-  --in-content-box-background: light-dark(#ffffff, #1f1f23) !important;
+  --background-color-canvas: light-dark(#f3f3f4, #1a1a1d) !important;
+  --in-content-page-background: light-dark(#f3f3f4, #1a1a1d) !important;
+  --background-color-box: light-dark(#ffffff, #222226) !important;
+  --in-content-box-background: light-dark(#ffffff, #222226) !important;
   --in-content-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
   --border-color-card: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
   --color-accent-primary: light-dark(#18181b, #f4f4f5) !important;
@@ -489,34 +489,26 @@ zen-library-boosts-section {
   font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif !important;
 }
 
-.navigation {
-  background: light-dark(#f4f4f5, #141416) !important;
-  border-inline-end: 1px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.07)) !important;
-}
-
+#preferences-body,
+#preferences-stack,
 .main-content,
-.sticky-container {
-  background: light-dark(#fafafa, #18181b) !important;
+#search-container {
+  background-color: light-dark(#f3f3f4, #1a1a1d) !important;
 }
 
-#categories > .category {
-  border-radius: 6px !important;
-  transition: background-color 120ms ease !important;
-}
-
-#categories > .category:hover {
-  background-color: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
-}
-
-#categories > .category[selected],
-#categories > .category[selected]:hover {
-  background-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
-  color: light-dark(#18181b, #fafafa) !important;
-  font-weight: 600 !important;
+#categories {
+  --page-nav-margin-inline-start: 0px !important;
+  --page-nav-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
+  --page-nav-button-background-color-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
+  --page-nav-button-background-color-selected: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12)) !important;
+  --page-nav-button-indicator-background-color: light-dark(#18181b, #f4f4f5) !important;
+  background-color: light-dark(#e9e9e9, #141416) !important;
+  padding-inline: 16px 12px !important;
+  box-sizing: border-box !important;
 }
 
 moz-card {
-  --card-background-color: light-dark(#ffffff, #1f1f23) !important;
+  --card-background-color: light-dark(#ffffff, #222226) !important;
   --card-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
   --card-border-radius: 10px !important;
   --card-box-shadow: none !important;
