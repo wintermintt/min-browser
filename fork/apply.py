@@ -688,6 +688,68 @@ def ensure_css_block(
     return issues
 
 
+LOCALE_REPLACEMENTS: list[tuple[str, list[tuple[str, str]]]] = [
+    (
+        "locales/en-US/browser/browser/zen-library.ftl",
+        [
+            (".label = Hide from Zen", ".label = Hide from Min"),
+            ("in the Zen Library.", "in the Min Library."),
+            (".tooltiptext = Donate to Zen", ".tooltiptext = Donate to Min"),
+            ("= Little Zen", "= Little Min"),
+        ],
+    ),
+    (
+        "locales/en-US/browser/browser/zen-general.ftl",
+        [
+            ("= Zen now syncs windows", "= Min now syncs windows"),
+            ("= Little Zen", "= Little Min"),
+            (">Little Zen</i>", ">Little Min</i>"),
+        ],
+    ),
+    (
+        "locales/en-US/browser/browser/zen-boosts.ftl",
+        [
+            ("= Add this Boost to Zen?", "= Add this Boost to Min?"),
+        ],
+    ),
+    (
+        "locales/en-US/browser/browser/zen-share.ftl",
+        [
+            ("= Add Space to Zen", "= Add Space to Min"),
+            ("= Add Folder to Zen", "= Add Folder to Min"),
+            ("= Zen uploads a copy", "= Min uploads a copy"),
+        ],
+    ),
+    (
+        "locales/en-US/browser/browser/preferences/zen-preferences.ftl",
+        [
+            ("= Zen Mods", "= Min Mods"),
+        ],
+    ),
+]
+
+
+def apply_locales(check_only: bool) -> list[str]:
+    issues: list[str] = []
+    for rel_path, replacements in LOCALE_REPLACEMENTS:
+        ftl_path = ROOT / rel_path
+        if not ftl_path.exists():
+            issues.append(f"{rel_path}: file not found")
+            continue
+        original = ftl_path.read_text(encoding="utf-8")
+        updated = original
+        for old, new in replacements:
+            if old in updated:
+                if check_only:
+                    issues.append(f"{rel_path}: still contains {old!r}")
+                else:
+                    updated = updated.replace(old, new)
+        if not check_only and updated != original:
+            ftl_path.write_text(updated, encoding="utf-8")
+            print(f"[apply] Updated locale strings in {rel_path}")
+    return issues
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Apply Min Browser fork overlay")
     parser.add_argument("--check", action="store_true", help="Verify overlay state without modifying files")
@@ -701,6 +763,7 @@ def main() -> None:
     issues += apply_mozconfig(brand, check_only=args.check)
     issues += apply_prefs(check_only=args.check)
     issues += apply_ui_and_js(check_only=args.check)
+    issues += apply_locales(check_only=args.check)
 
     if args.branding and not args.check:
         subprocess.run([sys.executable, str(FORK_DIR / "generate-branding.py")], check=True)

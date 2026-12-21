@@ -70,7 +70,62 @@ function injectEmbeddedStyle(browser) {
   }
 }
 
+function setupAutoCloseWithBrowser() {
+  if (window.__minAutoCloseAttached) {
+    return;
+  }
+  window.__minAutoCloseAttached = true;
+
+  const observer = {
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIObserver",
+      "nsISupportsWeakReference",
+    ]),
+    observe(subject, topic) {
+      if (topic === "quit-application-granted") {
+        window.close();
+        return;
+      }
+      if (topic === "domwindowclosed") {
+        let hasOtherBrowser = false;
+        const enumerator = Services.wm.getEnumerator("navigator:browser");
+        while (enumerator.hasMoreElements()) {
+          const win = enumerator.getNext();
+          if (win !== subject && !win.closed) {
+            hasOtherBrowser = true;
+            break;
+          }
+        }
+        if (!hasOtherBrowser) {
+          window.close();
+        }
+      }
+    },
+  };
+
+  Services.obs.addObserver(observer, "domwindowclosed");
+  Services.obs.addObserver(observer, "quit-application-granted");
+
+  window.addEventListener(
+    "unload",
+    () => {
+      try {
+        Services.obs.removeObserver(observer, "domwindowclosed");
+      } catch {
+        // ignore if already removed
+      }
+      try {
+        Services.obs.removeObserver(observer, "quit-application-granted");
+      } catch {
+        // ignore if already removed
+      }
+    },
+    { once: true }
+  );
+}
+
 function initUnifiedSettings() {
+  setupAutoCloseWithBrowser();
   const main = document.getElementById("zen-settings-main");
   const panes = document.getElementById("zen-settings-panes");
   const titleEl = document.getElementById("zen-settings-title");

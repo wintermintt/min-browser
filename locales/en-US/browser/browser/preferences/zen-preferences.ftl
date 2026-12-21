@@ -160,7 +160,7 @@ zen-vertical-tabs-expand-tabs-on-hover = Expand Tabs on Hover (Won't work on com
 zen-vertical-tabs-expand-tabs-header = How to expand tabs
 zen-vertical-tabs-expand-tabs-description = Choose how to expand tabs in the sidebar
 
-zen-theme-marketplace-header = Zen Mods
+zen-theme-marketplace-header = Min Mods
 zen-theme-disable-all-enabled =
     .title = Disable all mods
 zen-theme-disable-all-disabled =
@@ -192,7 +192,7 @@ zen-theme-marketplace-dropdown-default-label =
     .label = None
 zen-theme-marketplace-input-default-placeholder =
     .placeholder = Type something...
-pane-zen-marketplace-title = Zen Mods
+pane-zen-marketplace-title = Min Mods
 zen-preferences-open-zen-settings = { -brand-short-name } Settings
 zen-settings-workspaces-force-container-tabs-to-workspace =
     .label = Switch to workspace where container is set as default when opening container tabs
@@ -215,7 +215,7 @@ category-zen-CKS =
     .tooltiptext = { pane-zen-CKS-title }
 
 category-zen-marketplace =
-    .tooltiptext = Zen Mods
+    .tooltiptext = Min Mods
 
 zenCKSOption-group-zen-workspace = Spaces
 zenCKSOption-group-zen-tabs = Tabs

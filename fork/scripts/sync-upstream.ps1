@@ -54,6 +54,7 @@ if ($LASTEXITCODE -ne 0) {
         "src/zen/library/zen-library.css",
         "src/zen/about/zen-about.css",
         "src/browser/themes/shared/preferences/zen-preferences.css",
+        "locales/en-US",
         "prefs"
     )
     foreach ($t in $overlayTargets) {

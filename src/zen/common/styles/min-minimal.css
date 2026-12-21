@@ -117,47 +117,104 @@
     padding-block: 4px !important;
   }
 
-  /* Generous top-right hover hotspot for Minimize / Maximize / Close controls */
-  #min-window-controls-hotspot {
-    position: fixed;
-    top: 0;
-    inset-inline-end: 0;
-    width: 156px;
-    height: 22px;
-    z-index: 2147483640;
-    pointer-events: auto;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-    padding: 3px 14px 0 0;
+  /* Viewport-fixed top-right hover dock for Minimize / Maximize / Close controls */
+  @media -moz-pref('zen.view.hide-window-controls') {
+    #min-window-controls-dock {
+      position: fixed;
+      top: 0;
+      inset-inline-end: 0;
+      width: 148px;
+      height: 22px;
+      z-index: 2147483645;
+      pointer-events: auto;
+      -moz-window-dragging: no-drag;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+    }
+
+    #min-window-controls-dock::after {
+      content: "";
+      width: 38px;
+      height: 3px;
+      margin: 3px 14px 0 0;
+      border-radius: 99px;
+      background: light-dark(rgba(30, 45, 26, 0.26), rgba(220, 236, 206, 0.28));
+      pointer-events: none;
+    }
+
+    #min-window-controls-dock[data-open="true"] {
+      height: 34px;
+    }
+
+    #min-window-controls-dock[data-open="true"]::after {
+      display: none;
+    }
+
+    #min-window-controls-bar {
+      display: none;
+      align-items: stretch;
+      height: 32px;
+      background: light-dark(#e9e9e9, #1c1c20);
+      color: light-dark(#1d1d1f, #f0f0f2);
+      border-inline-start: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12));
+      border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12));
+      border-end-start-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      -moz-window-dragging: no-drag;
+    }
+
+    #min-window-controls-dock[data-open="true"] #min-window-controls-bar {
+      display: flex;
+    }
+
+    .min-wc-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      width: 44px;
+      height: 32px;
+      padding: 0;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      -moz-window-dragging: no-drag;
+    }
+
+    .min-wc-btn svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .min-wc-btn:hover {
+      background-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.10));
+    }
+
+    .min-wc-close:hover {
+      background-color: #d93838 !important;
+      color: #ffffff !important;
+    }
   }
 
-  #min-window-controls-hotspot::after {
-    content: "";
-    width: 36px;
-    height: 3px;
-    border-radius: 99px;
-    background: light-dark(rgba(30, 45, 26, 0.24), rgba(220, 236, 206, 0.24));
-    pointer-events: none;
+  @media (not -moz-pref('zen.view.hide-window-controls')) {
+    #min-window-controls-dock {
+      display: none !important;
+    }
   }
 
-  :root[inDOMFullscreen="true"] #min-window-controls-hotspot,
-  #min-window-controls-hotspot[data-expanded="true"] {
-    pointer-events: none !important;
-    opacity: 0 !important;
-  }
-
-  #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
-    transition-delay: 0s !important;
-  }
-
-  #zen-appcontent-navbar-wrapper .titlebar-button:hover {
-    background-color: light-dark(rgba(34, 58, 26, 0.12), rgba(220, 236, 206, 0.14)) !important;
-  }
-
-  #zen-appcontent-navbar-wrapper .titlebar-close:hover {
-    background-color: #d93838 !important;
-    color: #ffffff !important;
+  :root[inDOMFullscreen="true"] #min-window-controls-dock,
+  :root[popup-window] #min-window-controls-dock {
+    display: none !important;
   }
 }
 
@@ -423,5 +480,17 @@
   menupopup menuitem:not([disabled])[_moz-menuactive="true"],
   menupopup menu:not([disabled])[_moz-menuactive="true"] {
     background-color: light-dark(rgba(63, 106, 52, 0.13), rgba(139, 195, 121, 0.16)) !important;
+  }
+
+  /* Cohesive Sage-Olive Green / Dark Forest surface for floating window controls dock */
+  #min-window-controls-bar {
+    background: light-dark(#a4c58d, #1c2a1e) !important;
+    color: light-dark(#1d2b19, #eaf2e3) !important;
+    border-color: light-dark(rgba(30, 45, 26, 0.18), rgba(220, 236, 206, 0.16)) !important;
+    box-shadow: 0 4px 16px light-dark(rgba(20, 35, 16, 0.16), rgba(0, 0, 0, 0.40)) !important;
+  }
+
+  .min-wc-btn:not(.min-wc-close):hover {
+    background-color: light-dark(rgba(34, 58, 26, 0.14), rgba(220, 236, 206, 0.15)) !important;
   }
 }

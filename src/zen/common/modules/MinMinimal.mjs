@@ -104,59 +104,141 @@ function attachMenuCleaners() {
   }
 }
 
-function setupWindowControlsHotspot() {
+const SVG_NS = "http://www.w3.org/2000/svg";
+const HTML_NS = "http://www.w3.org/1999/xhtml";
+
+function createSvgIcon(shapes) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 12 12");
+  svg.setAttribute("width", "12");
+  svg.setAttribute("height", "12");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of shapes) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    svg.appendChild(el);
+  }
+  return svg;
+}
+
+function setupWindowControlsDock() {
   if (Services.appinfo.OS === "Darwin") {
     return;
   }
-  if (!isPrefEnabled("zen.view.hide-window-controls", true)) {
+  if (document.documentElement.hasAttribute("popup-window")) {
     return;
   }
-  if (document.getElementById("min-window-controls-hotspot")) {
-    return;
-  }
-  const navbar = document.getElementById("zen-appcontent-navbar-wrapper");
-  if (!navbar) {
+  if (document.getElementById("min-window-controls-dock")) {
     return;
   }
 
-  const hotspot = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-  hotspot.id = "min-window-controls-hotspot";
-  document.documentElement.appendChild(hotspot);
+  const dock = document.createElementNS(HTML_NS, "div");
+  dock.id = "min-window-controls-dock";
+
+  const bar = document.createElementNS(HTML_NS, "div");
+  bar.id = "min-window-controls-bar";
+
+  const makeBtn = (className, label) => {
+    const btn = document.createElementNS(HTML_NS, "button");
+    btn.type = "button";
+    btn.className = `min-wc-btn ${className}`;
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    return btn;
+  };
+
+  const minBtn = makeBtn("min-wc-min", "Minimize");
+  minBtn.appendChild(createSvgIcon([["path", { d: "M1.5 6h9" }]]));
+  minBtn.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    window.minimize();
+  });
+
+  const maxBtn = makeBtn("min-wc-max", "Maximize");
+  const maxIcon = createSvgIcon([
+    ["rect", { x: "1.5", y: "1.5", width: "9", height: "9", rx: "1" }],
+  ]);
+  const restoreIcon = createSvgIcon([
+    ["rect", { x: "1.5", y: "3.5", width: "7", height: "7", rx: "0.8" }],
+    ["path", { d: "M3.5 3.5V2a.8.8 0 0 1 .8-.8h5.7a.8.8 0 0 1 .8.8v5.7a.8.8 0 0 1-.8.8H8.5" }],
+  ]);
+
+  const syncMaxState = () => {
+    const isMaximized = window.windowState === window.STATE_MAXIMIZED;
+    const label = isMaximized ? "Restore" : "Maximize";
+    maxBtn.title = label;
+    maxBtn.setAttribute("aria-label", label);
+    maxBtn.replaceChildren(isMaximized ? restoreIcon : maxIcon);
+  };
+  syncMaxState();
+
+  maxBtn.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (window.windowState === window.STATE_MAXIMIZED) {
+      window.restore();
+    } else {
+      window.maximize();
+    }
+  });
+
+  const closeBtn = makeBtn("min-wc-close", "Close");
+  closeBtn.appendChild(createSvgIcon([["path", { d: "M2 2l8 8M10 2l-8 8" }]]));
+  closeBtn.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    const cmd = document.getElementById("cmd_closeWindow");
+    if (cmd) {
+      cmd.doCommand();
+    } else if (window.BrowserCommands?.tryToCloseWindow) {
+      window.BrowserCommands.tryToCloseWindow();
+    } else {
+      window.close();
+    }
+  });
+
+  bar.append(minBtn, maxBtn, closeBtn);
+  dock.appendChild(bar);
+  document.documentElement.appendChild(dock);
 
   let hideTimer = null;
 
-  const showControls = () => {
+  const cancelHide = () => {
     if (hideTimer) {
       clearTimeout(hideTimer);
       hideTimer = null;
     }
-    navbar.setAttribute("zen-has-hover", "true");
-    hotspot.setAttribute("data-expanded", "true");
   };
 
-  const scheduleHideControls = () => {
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-    }
+  const openDock = () => {
+    cancelHide();
+    dock.setAttribute("data-open", "true");
+  };
+
+  const closeDockNow = () => {
+    cancelHide();
+    dock.removeAttribute("data-open");
+  };
+
+  const scheduleCloseDock = () => {
+    cancelHide();
     hideTimer = setTimeout(() => {
       hideTimer = null;
-      if (navbar.hasAttribute("has-popup-menu")) {
-        return;
-      }
-      navbar.removeAttribute("zen-has-hover");
-      hotspot.removeAttribute("data-expanded");
-    }, 220);
+      dock.removeAttribute("data-open");
+    }, 240);
   };
 
-  hotspot.addEventListener("mouseenter", showControls);
-  navbar.addEventListener("mouseenter", showControls);
-  navbar.addEventListener("mouseleave", scheduleHideControls);
+  dock.addEventListener("mouseenter", openDock);
+  dock.addEventListener("mouseleave", scheduleCloseDock);
 
-  navbar.addEventListener("mouseup", event => {
-    if (event.target?.closest?.(".titlebar-button")) {
-      scheduleHideControls();
-    }
+  window.addEventListener("sizemodechange", () => {
+    syncMaxState();
+    closeDockNow();
   });
+  window.addEventListener("deactivate", closeDockNow);
 }
 
 function applyMinimalWindowPolish() {
@@ -165,7 +247,7 @@ function applyMinimalWindowPolish() {
   }
   document.documentElement.setAttribute("min-minimal", "true");
   attachMenuCleaners();
-  setupWindowControlsHotspot();
+  setupWindowControlsDock();
 }
 
 if (document.readyState === "loading") {
@@ -176,5 +258,5 @@ if (document.readyState === "loading") {
 
 window.addEventListener("load", () => {
   attachMenuCleaners();
-  setupWindowControlsHotspot();
+  setupWindowControlsDock();
 }, { once: true });
