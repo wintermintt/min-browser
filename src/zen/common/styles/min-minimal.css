@@ -14,6 +14,9 @@
     --toolbarbutton-border-radius: 5px;
     --zen-main-browser-background: light-dark(#f4f4f5, #141416);
     --zen-themed-toolbar-bg-transparent: light-dark(#f4f4f5, #141416);
+    --zen-compact-mode-toolbar-background: var(--zen-main-browser-background) !important;
+    --zen-compact-mode-toolbar-acrylic-background: var(--zen-main-browser-background) !important;
+    --zen-compact-mode-toolbar-outline-color: var(--zen-colors-border) !important;
     --zen-urlbar-background: light-dark(#e9e9ec, #1d1d21);
     --arrowpanel-background: light-dark(#fafafa, #1c1c20) !important;
   }
@@ -32,6 +35,13 @@
   #navigator-toolbox,
   menupopup,
   panel {
+    backdrop-filter: none !important;
+  }
+
+  /* Keep Compact Mode floating sidebar background 100% consistent with normal sidebar */
+  .zen-toolbar-background,
+  :is(#navigator-toolbox, .zen-library-space) .zen-toolbar-background:not(:-moz-window-inactive) {
+    background: var(--zen-main-browser-background) !important;
     backdrop-filter: none !important;
   }
 
