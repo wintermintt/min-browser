@@ -8,7 +8,6 @@ Hard fork tối giản của **Zen Browser** (repo: `wintermintt/min-browser`), 
 
 - Nhánh `dev`: bản sao sạch 100% từ `zen-browser/desktop:dev` (không sửa tay).
 - Nhánh `min`: nhánh chính chứa thư mục `fork/` + các thay đổi được áp tự động bởi `python fork/apply.py`.
-- Thư mục `.build-env/` (nằm trong `.gitignore`): **chứa trọn bộ tool build local** (MozillaBuild + sccache + mozbuild state + temp) ngay trên ổ `D:` — xóa 1 thư mục là sạch hoàn toàn.
 
 ### Cấu trúc `fork/`
 - `fork/brand.json` — Tên app (`Min Browser`), binary (`min`), repo GitHub, bảng màu.
@@ -23,47 +22,7 @@ Hard fork tối giản của **Zen Browser** (repo: `wintermintt/min-browser`), 
 
 ---
 
-## 1. Build Local trên ổ `D:` (dễ xóa sạch sau này)
-
-Toàn bộ công cụ build được cài gọn vào `D:\Application\Min\.build-env\` — **không ghi vào ổ `C:`**, **không sửa Windows PATH hệ thống**.
-
-```powershell
-# Bước 1: Chuẩn bị MozillaBuild + sccache trong .build-env\ (chỉ chạy 1 lần)
-.\fork\scripts\setup-local-env.ps1
-
-# Bước 2: Mở shell build cô lập (biến môi trường chỉ tồn tại trong cửa sổ này)
-.\fork\scripts\enter-build-shell.ps1
-
-# Bước 3: Lần đầu tiên (tải Firefox engine + import + build)
-npm ci
-npm run download
-npm run import
-npm run bootstrap
-npm run build
-npm start
-
-# Bước 4: Khi sửa UI/CSS/JS hằng ngày (chỉ mất vài giây!)
-# Sửa trong fork/ui/min-minimal.css hoặc fork/ui/MinMinimal.mjs rồi chạy:
-python fork/apply.py
-npm run build:ui
-npm start
-
-# Đóng gói installer / portable ZIP / MAR:
-npm run package
-```
-
-### Xóa sạch toàn bộ công cụ build local khi không cần nữa:
-```powershell
-# Xóa sạch .build-env\ (MozillaBuild + sccache + mozbuild cache)
-.\fork\scripts\clean-build-env.ps1
-
-# Hoặc xóa luôn cả engine/ + dist/ + node_modules/ để trả ~30-50GB ổ cứng:
-.\fork\scripts\clean-build-env.ps1 -IncludeEngine
-```
-
----
-
-## 2. Sync bản cập nhật Zen & bản vá bảo mật Firefox
+## 1. Sync bản cập nhật Zen & bản vá bảo mật Firefox
 
 ### Cách 1: Chạy trên máy
 ```powershell
