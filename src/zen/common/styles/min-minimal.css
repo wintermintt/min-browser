@@ -52,7 +52,13 @@
   zen-zap-bar,
   #zen-welcome,
   #zen-glance-sidebar-template,
-  [data-l10n-id="library-footer-donate-button"] {
+  [data-l10n-id="library-footer-donate-button"],
+  #fxa-toolbar-menu-button,
+  #appMenu-fxa-status2,
+  #appMenu-fxa-separator,
+  #PanelUI-bookmarks-sync-promo,
+  #PanelUI-history-sync-promo,
+  #sync-tabs-menuitem {
     display: none !important;
   }
 

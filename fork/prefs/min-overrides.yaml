@@ -131,9 +131,9 @@ additions:
   - name: browser.ml.chat.page
     value: false
 
-  # Disable Firefox Sync-unrelated background checks (Sync itself stays enabled!)
+  # Disable Firefox Accounts & Sync (using external extensions for passwords/bookmarks)
   - name: identity.fxaccounts.enabled
-    value: true
+    value: false
 
   # Keep sidebar AI chatbot accessible via classic sidebar
   - name: browser.ml.chat.hideFromLabs

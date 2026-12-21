@@ -19,10 +19,10 @@
       "compact-mode",
       "pinned-essentials",
       "workspaces",
-      "firefox-sync",
       "ai-chatbot-free"
     ],
     "disable": [
+      "firefox-sync",
       "boosts",
       "mods",
       "glance",

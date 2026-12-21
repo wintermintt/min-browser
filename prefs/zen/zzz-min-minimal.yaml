@@ -58,7 +58,7 @@
   value: false
 
 - name: identity.fxaccounts.enabled
-  value: true
+  value: false
 
 - name: browser.ml.chat.hideFromLabs
   value: false

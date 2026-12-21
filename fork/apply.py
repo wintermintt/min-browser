@@ -432,7 +432,8 @@ def apply_ui_and_js(check_only: bool) -> list[str]:
         ),
         (
             ROOT / "src" / "browser" / "themes" / "shared" / "preferences" / "zen-preferences.css",
-            """#category-zen-marketplace {
+            """#category-zen-marketplace,
+#category-sync {
   display: none !important;
 }""",
         ),

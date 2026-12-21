@@ -14,8 +14,8 @@ Hard fork tối giản của **Zen Browser** (repo: `wintermintt/min-browser`), 
 - `fork/generate-branding.py` — Sinh đủ bộ icon `.ico`, `.png`, `.bmp` vào `configs/branding/release/`.
   - Đổi logo riêng của bạn bất cứ lúc nào: `python fork/generate-branding.py --source path/to/logo.png`
 - `fork/prefs/min-overrides.yaml` — Bật/tắt tính năng & tối ưu RAM/GPU:
-  - **GIỮ:** Vertical Tabs, Compact Mode, Pinned/Essentials, Workspaces, Firefox Sync, **Free AI Chatbot Sidebar** (`browser.ml.chat.*`, tắt local ML model nặng `browser.ml.enable: false`).
-  - **BỎ / TẮT:** Boosts, Mods, Glance, Split View, Live Folders, Little Window, Share, Media Controls, Welcome Screen, Acrylic/Mica blur nặng GPU, Telemetry/Pocket/Shopping/Accessibility auto-init.
+  - **GIỮ:** Vertical Tabs, Compact Mode, Pinned/Essentials, Workspaces, **Free AI Chatbot Sidebar** (`browser.ml.chat.*`, tắt local ML model nặng `browser.ml.enable: false`).
+  - **BỎ / TẮT:** Firefox Account & Sync, Boosts, Mods, Glance, Split View, Live Folders, Little Window, Share, Media Controls, Welcome Screen, Acrylic/Mica blur nặng GPU, Telemetry/Pocket/Shopping/Accessibility auto-init.
 - `fork/ui/min-minimal.css` — CSS tối giản giao diện, tắt animation thừa và **dọn sạch Menu chuột phải** (`#contentAreaContextMenu`, `#tabContextMenu`, `#toolbar-context-menu`, `#placesContext`). Có thể bật/tắt sống trong `about:config` bằng các pref `min.minimal.*`.
 - `fork/ui/MinMinimal.mjs` — Module ES native (Gecko 162) tự động ẩn mọi đường phân cách (`<menuseparator>`) thừa/trùng khi mở menu chuột phải.
 - `fork/apply.py` — Áp toàn bộ overlay ở trên vào source Zen theo cách idempotent (`--check` để kiểm tra, `--branding` để sinh lại icon).

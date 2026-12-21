@@ -278,6 +278,6 @@ jobs:
             Minimalist personal fork of Zen Browser built for Windows x64.
             - **Upstream Zen:** `${{ steps.meta.outputs.zen_ver }}`
             - **Firefox / Gecko Engine:** `${{ steps.meta.outputs.ff_ver }}`
-            - **Kept:** Vertical Tabs, Compact Mode, Pinned/Essentials, Workspaces, Firefox Sync, Free AI Chatbot Sidebar
-            - **Stripped:** Boosts, Mods, Glance, Split View, Share, Acrylic/Mica GPU blur, Telemetry/Pocket bloat, cluttered context menus
+            - **Kept:** Vertical Tabs, Compact Mode, Pinned/Essentials, Workspaces, Free AI Chatbot Sidebar
+            - **Stripped:** Firefox Account/Sync, Boosts, Mods, Glance, Split View, Share, Acrylic/Mica GPU blur, Telemetry/Pocket bloat, cluttered context menus
           files: release-artifacts/*
