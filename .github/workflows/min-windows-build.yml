@@ -69,13 +69,13 @@ jobs:
           }
 
       - name: Checkout Min Browser fork
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: min
           submodules: recursive
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -93,7 +93,7 @@ jobs:
           python fork/apply.py --check
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".nvmrc"
           cache: npm
@@ -104,7 +104,7 @@ jobs:
 
       - name: Expose GitHub Actions cache env for sccache
         if: ${{ inputs.use_sccache }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             core.exportVariable('ACTIONS_CACHE_URL', process.env['ACTIONS_CACHE_URL'] || '');
@@ -262,7 +262,7 @@ jobs:
           Get-ChildItem release-artifacts | Select-Object Name, Length
 
       - name: Upload workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: min-browser-win64-${{ steps.meta.outputs.tag }}
           path: release-artifacts/*
@@ -270,7 +270,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: ${{ inputs.create_release }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: "Min Browser ${{ steps.meta.outputs.zen_ver }} (Firefox ${{ steps.meta.outputs.ff_ver }})"
