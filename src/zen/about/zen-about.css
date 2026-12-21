@@ -255,3 +255,9 @@
     transition: none;
   }
 }
+
+/* >>> MIN-FORK-CSS >>> */
+#zen-about-donate {
+  display: none !important;
+}
+/* <<< MIN-FORK-CSS <<< */

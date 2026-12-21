@@ -51,7 +51,8 @@
   #zen-boost-code-editor-root,
   zen-zap-bar,
   #zen-welcome,
-  #zen-glance-sidebar-template {
+  #zen-glance-sidebar-template,
+  [data-l10n-id="library-footer-donate-button"] {
     display: none !important;
   }
 

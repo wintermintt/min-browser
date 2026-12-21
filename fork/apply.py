@@ -37,6 +37,8 @@ HOOK_PRELOAD = '    "chrome://browser/content/MinMinimal.mjs",'
 
 MOZCONFIG_BEGIN = "# >>> MIN-FORK-OPTIONS >>>"
 MOZCONFIG_END = "# <<< MIN-FORK-OPTIONS <<<"
+CSS_BLOCK_BEGIN = "/* >>> MIN-FORK-CSS >>> */"
+CSS_BLOCK_END = "/* <<< MIN-FORK-CSS <<< */"
 
 
 def load_yaml_file(path: Path) -> dict:
@@ -413,6 +415,65 @@ def apply_ui_and_js(check_only: bool) -> list[str]:
         check_only=check_only,
     )
 
+    # 5. Hide Zen Donate links & leftover Zen Mods entry across Settings/About/Preferences
+    css_patches = [
+        (
+            ROOT / "src" / "zen" / "settings" / "zen-settings-window.css",
+            """#zen-settings-links [data-action="open-donate"],
+#zen-settings-links [data-action="open-mods"] {
+  display: none !important;
+}""",
+        ),
+        (
+            ROOT / "src" / "zen" / "about" / "zen-about.css",
+            """#zen-about-donate {
+  display: none !important;
+}""",
+        ),
+        (
+            ROOT / "src" / "browser" / "themes" / "shared" / "preferences" / "zen-preferences.css",
+            """#category-zen-marketplace {
+  display: none !important;
+}""",
+        ),
+    ]
+    for css_file, css_body in css_patches:
+        issues += ensure_css_block(css_file, CSS_BLOCK_BEGIN, CSS_BLOCK_END, css_body, check_only)
+
+    return issues
+
+
+def ensure_css_block(
+    file_path: Path,
+    marker_begin: str,
+    marker_end: str,
+    css_body: str,
+    check_only: bool,
+) -> list[str]:
+    issues: list[str] = []
+    if not file_path.exists():
+        issues.append(f"{file_path.relative_to(ROOT)}: file not found")
+        return issues
+
+    original = file_path.read_text(encoding="utf-8")
+    block = f"{marker_begin}\n{css_body.strip()}\n{marker_end}"
+
+    if marker_begin in original and marker_end in original:
+        updated = re.sub(
+            rf"{re.escape(marker_begin)}.*?{re.escape(marker_end)}",
+            block,
+            original,
+            flags=re.S,
+        )
+    else:
+        updated = original.rstrip() + "\n\n" + block + "\n"
+
+    if updated != original:
+        if check_only:
+            issues.append(f"{file_path.relative_to(ROOT)}: missing or outdated MIN-FORK-CSS block")
+        else:
+            file_path.write_text(updated, encoding="utf-8")
+            print(f"[apply] Updated CSS block in {file_path.relative_to(ROOT)}")
     return issues
 
 

@@ -43,6 +43,7 @@ overrides:
   zen.splitView.enable-tab-click-split: false
   zen.splitView.enable-drag-over-split: false
   zen.welcome-screen.seen: true
+  zen.updates.show-update-notification: false
 
   # === STRIP: New Tab Wallpapers & Bloat ===
   browser.newtabpage.activity-stream.newtabWallpapers.enabled: false

@@ -1170,3 +1170,10 @@
     }
   }
 }
+
+/* >>> MIN-FORK-CSS >>> */
+#zen-settings-links [data-action="open-donate"],
+#zen-settings-links [data-action="open-mods"] {
+  display: none !important;
+}
+/* <<< MIN-FORK-CSS <<< */

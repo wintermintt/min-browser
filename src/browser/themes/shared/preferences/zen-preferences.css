@@ -328,3 +328,9 @@ html|setting-group:is([data-subcategory="layout"], [groupid="support"], [groupid
     display: none !important;
   }
 }
+
+/* >>> MIN-FORK-CSS >>> */
+#category-zen-marketplace {
+  display: none !important;
+}
+/* <<< MIN-FORK-CSS <<< */
