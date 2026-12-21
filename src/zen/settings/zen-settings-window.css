@@ -1179,28 +1179,54 @@
 }
 
 :root {
-  --zen-settings-sidebar-background: light-dark(#e9e9e9, #141416) !important;
+  --min-settings-sidebar-bg:
+    radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+    linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%);
+  --zen-settings-sidebar-background: transparent !important;
   --zen-settings-sidebar-translucent-background: transparent !important;
   --zen-settings-sidebar-tint-shadow: none !important;
-  --zen-settings-background: light-dark(#f3f3f4, #1a1a1d) !important;
-  --zen-settings-sticky-background: light-dark(#f3f3f4, #1a1a1d) !important;
-  --zen-settings-card-background: light-dark(#ffffff, #222226) !important;
-  --zen-settings-win-card-background: light-dark(#ffffff, #222226) !important;
-  --zen-settings-win-card-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-separator-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-sidebar-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-hover-background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
-  --zen-settings-text-color: light-dark(#18181b, #f4f4f5) !important;
-  --zen-settings-muted-color: light-dark(#52525b, #a1a1aa) !important;
+  --zen-settings-background: light-dark(#f3f6ee, #182019) !important;
+  --zen-settings-sticky-background: light-dark(#f3f6ee, #182019) !important;
+  --zen-settings-card-background: light-dark(#fafcf7, #202b21) !important;
+  --zen-settings-win-card-background: light-dark(#fafcf7, #202b21) !important;
+  --zen-settings-win-card-border: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --zen-settings-separator-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --zen-settings-sidebar-border-color: light-dark(rgba(30, 45, 26, 0.14), rgba(220, 236, 206, 0.10)) !important;
+  --zen-settings-hover-background: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+  --zen-settings-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+  --zen-settings-muted-color: light-dark(#44563d, #a3b89b) !important;
+  --color-accent-primary: light-dark(#3f6a34, #8bc379) !important;
+  --color-accent-primary-hover: light-dark(#34592b, #9cd08c) !important;
+  --zen-primary-color: light-dark(#3f6a34, #8bc379) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --min-settings-sidebar-bg:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%);
+  }
 }
 
 #zen-settings-sidebar {
+  background: var(--min-settings-sidebar-bg) !important;
   border-inline-end: 1px solid var(--zen-settings-sidebar-border-color) !important;
   box-shadow: none !important;
+  color: light-dark(#1d2b19, #eaf2e3) !important;
 }
 
+#zen-settings-sidebar .zen-settings-category {
+  color: light-dark(#1d2b19, #eaf2e3) !important;
+}
+
+#zen-settings-sidebar .zen-settings-category:hover {
+  background: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+}
+
+#zen-settings-sidebar .zen-settings-category[aria-selected="true"],
 #zen-settings-firefox-links .zen-settings-category[aria-selected="true"] {
-  background: var(--zen-settings-hover-background) !important;
+  background: light-dark(#e9efde, rgba(220, 236, 206, 0.16)) !important;
+  color: light-dark(#1d2b19, #eaf2e3) !important;
   font-weight: 600 !important;
 }
 

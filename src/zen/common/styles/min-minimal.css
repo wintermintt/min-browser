@@ -22,12 +22,11 @@
     --arrowpanel-background: light-dark(#f3f3f4, #1c1c20) !important;
   }
 
-  /* Strip grain textures, gradients, and expensive backdrop blur */
+  /* Strip grain textures and expensive backdrop blur (pure CSS gradients allowed) */
   .zen-browser-generic-background,
   #PanelUI-zen-gradient-generator-texture-wrapper {
     --zen-grain-texture: none !important;
     --zen-grain-alpha: 0 !important;
-    background-image: none !important;
     backdrop-filter: none !important;
   }
 
@@ -263,5 +262,93 @@
   #context_zenLiveFolderOptions,
   #context_zenChangeWorkspaceTheme {
     display: none !important;
+  }
+}
+
+/* ============================================================================
+ * 4. DEFAULT SAGE-OLIVE GREEN THEME (PURE CSS, ZERO GRAIN, ZERO BLUR)
+ *    Toggle live anytime in about:config via `min.theme.green`.
+ * ============================================================================ */
+@media (-moz-pref('min.theme.green')) {
+  :root,
+  #main-window {
+    --min-green-bg:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+      linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%);
+    --zen-main-browser-background: var(--min-green-bg) !important;
+    --zen-main-browser-background-toolbar: var(--min-green-bg) !important;
+    --zen-themed-toolbar-bg-transparent: var(--min-green-bg) !important;
+    --zen-compact-mode-toolbar-background: var(--min-green-bg) !important;
+    --zen-compact-mode-toolbar-acrylic-background: var(--min-green-bg) !important;
+    --zen-compact-mode-toolbar-outline-color: light-dark(rgba(30, 45, 26, 0.16), rgba(220, 236, 206, 0.12)) !important;
+    --zen-primary-color: light-dark(#3f6a34, #8bc379) !important;
+    --toolbox-textcolor: light-dark(#1d2b19, #eaf2e3) !important;
+    --toolbar-color: light-dark(#1d2b19, #eaf2e3) !important;
+    --toolbar-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+    --toolbar-field-color: light-dark(#1d2b19, #eaf2e3) !important;
+    --zen-urlbar-background: light-dark(rgba(233, 239, 222, 0.50), rgba(220, 236, 206, 0.10)) !important;
+    --toolbar-field-focus-background-color: light-dark(#eef3e6, #243325) !important;
+    --arrowpanel-background: light-dark(#f5f8f0, #1b251c) !important;
+    --zen-colors-border: light-dark(rgba(30, 45, 26, 0.14), rgba(220, 236, 206, 0.12)) !important;
+    --toolbarbutton-background-color-hover: light-dark(rgba(34, 58, 26, 0.09), rgba(220, 236, 206, 0.10)) !important;
+    --toolbarbutton-background-color-active: light-dark(rgba(34, 58, 26, 0.14), rgba(220, 236, 206, 0.15)) !important;
+    --tab-background-color-hover: light-dark(rgba(34, 58, 26, 0.08), rgba(220, 236, 206, 0.09)) !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root,
+    #main-window {
+      --min-green-bg:
+        radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+        linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%);
+    }
+  }
+
+  :root:is([zen-should-be-dark-mode="true"], [privatebrowsingmode="temporary"]),
+  #main-window:is([zen-should-be-dark-mode="true"], [privatebrowsingmode="temporary"]) {
+    --min-green-bg:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%);
+  }
+
+  /* Apply identical gradient across normal & Compact Mode floating sidebars */
+  #zen-browser-background::after,
+  .zen-toolbar-background,
+  .zen-toolbar-background::after,
+  :is(#navigator-toolbox, .zen-library-space) .zen-toolbar-background:not(:-moz-window-inactive) {
+    background: var(--min-green-bg) !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Active tab pill & hover matching reference */
+  .tabbrowser-tab[selected] .tab-background {
+    background: light-dark(#e9efde, rgba(220, 236, 206, 0.16)) !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+  }
+
+  .tabbrowser-tab[selected] .tab-label,
+  .tabbrowser-tab[selected] .tab-content {
+    color: light-dark(#1d2b19, #eaf2e3) !important;
+  }
+
+  .tabbrowser-tab:hover:not([selected]) .tab-background {
+    background: light-dark(rgba(34, 58, 26, 0.08), rgba(220, 236, 206, 0.09)) !important;
+  }
+
+  /* Essentials tiles */
+  .zen-essentials-container .tabbrowser-tab:not([selected]) .tab-background {
+    background: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.08)) !important;
+    border-radius: 8px !important;
+  }
+
+  .zen-essentials-container .tabbrowser-tab:hover:not([selected]) .tab-background {
+    background: light-dark(rgba(34, 58, 26, 0.16), rgba(220, 236, 206, 0.14)) !important;
+  }
+
+  /* AI Chatbot sidebar matching cohesive sage-cream / dark-forest palette */
+  #sidebar-box {
+    background-color: light-dark(#f3f6ee, #182019) !important;
+    border-inline-start: 1px solid light-dark(rgba(30, 45, 26, 0.12), rgba(220, 236, 206, 0.10)) !important;
   }
 }

@@ -17,6 +17,9 @@
 - name: min.minimal.no-animations
   value: true
 
+- name: min.theme.green
+  value: true
+
 - name: extensions.pocket.enabled
   value: false
   locked: true

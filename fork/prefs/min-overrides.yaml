@@ -28,6 +28,7 @@ overrides:
   zen.view.grey-out-inactive-windows: false
   widget.windows.mica: false
   zen.theme.gradient.show-custom-colors: false
+  zen.theme.accent-color: '"#4d7c3f"'
   zen.theme.content-element-separation: 4
   zen.haptic-feedback.enabled: false
   zen.mediacontrols.enabled: false
@@ -62,6 +63,9 @@ additions:
     value: true
 
   - name: min.minimal.no-animations
+    value: true
+
+  - name: min.theme.green
     value: true
 
   # === Telemetry, Pocket, Shopping & Background Services OFF ===

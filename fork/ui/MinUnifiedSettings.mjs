@@ -25,7 +25,7 @@ const EMBEDDED_CSS = `
   #preferences-body,
   #preferences-stack,
   .main-content {
-    background-color: light-dark(#f3f3f4, #1a1a1d) !important;
+    background-color: light-dark(#f3f6ee, #182019) !important;
   }
 
   .main-content {

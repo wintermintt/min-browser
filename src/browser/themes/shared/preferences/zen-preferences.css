@@ -336,45 +336,58 @@ html|setting-group:is([data-subcategory="layout"], [groupid="support"], [groupid
 }
 
 :root {
-  --background-color-canvas: light-dark(#f3f3f4, #1a1a1d) !important;
-  --in-content-page-background: light-dark(#f3f3f4, #1a1a1d) !important;
-  --background-color-box: light-dark(#ffffff, #222226) !important;
-  --in-content-box-background: light-dark(#ffffff, #222226) !important;
-  --in-content-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --border-color-card: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --color-accent-primary: light-dark(#18181b, #f4f4f5) !important;
-  --color-accent-primary-hover: light-dark(#27272a, #e4e4e7) !important;
-  --color-accent-primary-active: light-dark(#09090b, #ffffff) !important;
-  --button-background-color-primary: light-dark(#18181b, #f4f4f5) !important;
-  --button-background-color-primary-hover: light-dark(#27272a, #e4e4e7) !important;
-  --button-text-color-primary: light-dark(#ffffff, #141416) !important;
-  --focus-outline-color: light-dark(#18181b, #f4f4f5) !important;
-  --in-content-text-color: light-dark(#18181b, #f4f4f5) !important;
-  --text-color-deemphasized: light-dark(#52525b, #a1a1aa) !important;
+  --min-green-sidebar-bg:
+    radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+    linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%);
+  --background-color-canvas: light-dark(#f3f6ee, #182019) !important;
+  --in-content-page-background: light-dark(#f3f6ee, #182019) !important;
+  --background-color-box: light-dark(#fafcf7, #202b21) !important;
+  --in-content-box-background: light-dark(#fafcf7, #202b21) !important;
+  --in-content-border-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --border-color-card: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --color-accent-primary: light-dark(#3f6a34, #8bc379) !important;
+  --color-accent-primary-hover: light-dark(#34592b, #9cd08c) !important;
+  --color-accent-primary-active: light-dark(#2a4822, #aadb9c) !important;
+  --button-background-color-primary: light-dark(#3f6a34, #8bc379) !important;
+  --button-background-color-primary-hover: light-dark(#34592b, #9cd08c) !important;
+  --button-text-color-primary: light-dark(#f5f9f0, #132014) !important;
+  --focus-outline-color: light-dark(#3f6a34, #8bc379) !important;
+  --in-content-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+  --text-color-deemphasized: light-dark(#44563d, #a3b89b) !important;
   font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --min-green-sidebar-bg:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%);
+  }
 }
 
 #preferences-body,
 #preferences-stack,
 .main-content,
 #search-container {
-  background-color: light-dark(#f3f3f4, #1a1a1d) !important;
+  background-color: light-dark(#f3f6ee, #182019) !important;
 }
 
 #categories {
   --page-nav-margin-inline-start: 0px !important;
-  --page-nav-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --page-nav-button-background-color-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
-  --page-nav-button-background-color-selected: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12)) !important;
-  --page-nav-button-indicator-background-color: light-dark(#18181b, #f4f4f5) !important;
-  background-color: light-dark(#e9e9e9, #141416) !important;
+  --page-nav-border-color: light-dark(rgba(30, 45, 26, 0.14), rgba(220, 236, 206, 0.10)) !important;
+  --page-nav-button-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+  --page-nav-button-text-color-selected: light-dark(#1d2b19, #eaf2e3) !important;
+  --page-nav-button-background-color-hover: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+  --page-nav-button-background-color-selected: light-dark(#e9efde, rgba(220, 236, 206, 0.16)) !important;
+  --page-nav-button-indicator-background-color: light-dark(#3f6a34, #8bc379) !important;
+  background: var(--min-green-sidebar-bg) !important;
   padding-inline: 16px 12px !important;
   box-sizing: border-box !important;
 }
 
 moz-card {
-  --card-background-color: light-dark(#ffffff, #222226) !important;
-  --card-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
+  --card-background-color: light-dark(#fafcf7, #202b21) !important;
+  --card-border-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
   --card-border-radius: 10px !important;
   --card-box-shadow: none !important;
 }

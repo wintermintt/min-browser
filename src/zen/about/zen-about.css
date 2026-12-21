@@ -262,7 +262,17 @@
 }
 
 :root {
-  background: light-dark(#e9e9e9, #141416) !important;
-  color: light-dark(#18181b, #f4f4f5) !important;
+  background:
+    radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+    linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%) !important;
+  color: light-dark(#1d2b19, #eaf2e3) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    background:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%) !important;
+  }
 }
 /* <<< MIN-FORK-CSS <<< */

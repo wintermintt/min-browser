@@ -211,9 +211,9 @@ def apply_prefs(check_only: bool) -> list[str]:
         updated = content
         for pref_name, desired_val in overrides.items():
             # Match a pref block starting with `- name: <pref_name>` and update its `value:` line
-            # while preserving whitespace before inline `#` comments.
+            # while preserving whitespace before inline `#` comments AND supporting quoted `#hex` values.
             block_re = re.compile(
-                rf"(^- name:\s*{re.escape(pref_name)}\s*\n(?:(?!^- name:).*?\n)*?^\s+value:\s*)([^\n#]*?)(?=[ \t]*(?:#|\r?\n|$))((?:(?!^- name:).*?\n)*)",
+                rf'(^- name:\s*{re.escape(pref_name)}\s*\n(?:(?!^- name:).*?\n)*?^\s+value:\s*)("[^"]*"|\'[^\']*\'|[^\n#]*?)(?=[ \t]*(?:#|\r?\n|$))((?:(?!^- name:).*?\n)*)',
                 flags=re.M,
             )
             val_str = format_yaml_scalar(desired_val)
@@ -297,7 +297,13 @@ def apply_prefs(check_only: bool) -> list[str]:
     for yf in all_yaml_files:
         raw_text = yf.read_text(encoding="utf-8")
         for line_no, line in enumerate(raw_text.splitlines(), 1):
-            if re.search(r"^\s+value:\s*\S+#", line):
+            # Ignore `#` inside quoted hex color strings like `value: "#4d7c3f"`
+            if re.search(r'^\s+value:\s*(?:"[^"]*"|\'[^\']*\')\s*#', line):
+                if not re.search(r'^\s+value:\s*(?:"[^"]*"|\'[^\']*\')[ \t]+#', line):
+                    issues.append(
+                        f"{yf.relative_to(ROOT)}:{line_no}: glued '#' comment on value line: {line.strip()}"
+                    )
+            elif re.search(r'^\s+value:\s*[^\s"\']\S*#', line):
                 issues.append(
                     f"{yf.relative_to(ROOT)}:{line_no}: glued '#' comment on value line: {line.strip()}"
                 )
@@ -467,28 +473,54 @@ zen-library-boosts-section {
 }
 
 :root {
-  --zen-settings-sidebar-background: light-dark(#e9e9e9, #141416) !important;
+  --min-settings-sidebar-bg:
+    radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+    linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%);
+  --zen-settings-sidebar-background: transparent !important;
   --zen-settings-sidebar-translucent-background: transparent !important;
   --zen-settings-sidebar-tint-shadow: none !important;
-  --zen-settings-background: light-dark(#f3f3f4, #1a1a1d) !important;
-  --zen-settings-sticky-background: light-dark(#f3f3f4, #1a1a1d) !important;
-  --zen-settings-card-background: light-dark(#ffffff, #222226) !important;
-  --zen-settings-win-card-background: light-dark(#ffffff, #222226) !important;
-  --zen-settings-win-card-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-separator-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-sidebar-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --zen-settings-hover-background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
-  --zen-settings-text-color: light-dark(#18181b, #f4f4f5) !important;
-  --zen-settings-muted-color: light-dark(#52525b, #a1a1aa) !important;
+  --zen-settings-background: light-dark(#f3f6ee, #182019) !important;
+  --zen-settings-sticky-background: light-dark(#f3f6ee, #182019) !important;
+  --zen-settings-card-background: light-dark(#fafcf7, #202b21) !important;
+  --zen-settings-win-card-background: light-dark(#fafcf7, #202b21) !important;
+  --zen-settings-win-card-border: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --zen-settings-separator-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --zen-settings-sidebar-border-color: light-dark(rgba(30, 45, 26, 0.14), rgba(220, 236, 206, 0.10)) !important;
+  --zen-settings-hover-background: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+  --zen-settings-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+  --zen-settings-muted-color: light-dark(#44563d, #a3b89b) !important;
+  --color-accent-primary: light-dark(#3f6a34, #8bc379) !important;
+  --color-accent-primary-hover: light-dark(#34592b, #9cd08c) !important;
+  --zen-primary-color: light-dark(#3f6a34, #8bc379) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --min-settings-sidebar-bg:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%);
+  }
 }
 
 #zen-settings-sidebar {
+  background: var(--min-settings-sidebar-bg) !important;
   border-inline-end: 1px solid var(--zen-settings-sidebar-border-color) !important;
   box-shadow: none !important;
+  color: light-dark(#1d2b19, #eaf2e3) !important;
 }
 
+#zen-settings-sidebar .zen-settings-category {
+  color: light-dark(#1d2b19, #eaf2e3) !important;
+}
+
+#zen-settings-sidebar .zen-settings-category:hover {
+  background: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+}
+
+#zen-settings-sidebar .zen-settings-category[aria-selected="true"],
 #zen-settings-firefox-links .zen-settings-category[aria-selected="true"] {
-  background: var(--zen-settings-hover-background) !important;
+  background: light-dark(#e9efde, rgba(220, 236, 206, 0.16)) !important;
+  color: light-dark(#1d2b19, #eaf2e3) !important;
   font-weight: 600 !important;
 }
 
@@ -528,8 +560,18 @@ zen-library-boosts-section {
 }
 
 :root {
-  background: light-dark(#e9e9e9, #141416) !important;
-  color: light-dark(#18181b, #f4f4f5) !important;
+  background:
+    radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+    linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%) !important;
+  color: light-dark(#1d2b19, #eaf2e3) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    background:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%) !important;
+  }
 }""",
         ),
         (
@@ -540,45 +582,58 @@ zen-library-boosts-section {
 }
 
 :root {
-  --background-color-canvas: light-dark(#f3f3f4, #1a1a1d) !important;
-  --in-content-page-background: light-dark(#f3f3f4, #1a1a1d) !important;
-  --background-color-box: light-dark(#ffffff, #222226) !important;
-  --in-content-box-background: light-dark(#ffffff, #222226) !important;
-  --in-content-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --border-color-card: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --color-accent-primary: light-dark(#18181b, #f4f4f5) !important;
-  --color-accent-primary-hover: light-dark(#27272a, #e4e4e7) !important;
-  --color-accent-primary-active: light-dark(#09090b, #ffffff) !important;
-  --button-background-color-primary: light-dark(#18181b, #f4f4f5) !important;
-  --button-background-color-primary-hover: light-dark(#27272a, #e4e4e7) !important;
-  --button-text-color-primary: light-dark(#ffffff, #141416) !important;
-  --focus-outline-color: light-dark(#18181b, #f4f4f5) !important;
-  --in-content-text-color: light-dark(#18181b, #f4f4f5) !important;
-  --text-color-deemphasized: light-dark(#52525b, #a1a1aa) !important;
+  --min-green-sidebar-bg:
+    radial-gradient(ellipse 95% 48% at 100% 54%, #b1bb69 0%, transparent 72%),
+    linear-gradient(172deg, #9bc38d 0%, #9ec786 34%, #a5bd7d 68%, #9db370 100%);
+  --background-color-canvas: light-dark(#f3f6ee, #182019) !important;
+  --in-content-page-background: light-dark(#f3f6ee, #182019) !important;
+  --background-color-box: light-dark(#fafcf7, #202b21) !important;
+  --in-content-box-background: light-dark(#fafcf7, #202b21) !important;
+  --in-content-border-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --border-color-card: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
+  --color-accent-primary: light-dark(#3f6a34, #8bc379) !important;
+  --color-accent-primary-hover: light-dark(#34592b, #9cd08c) !important;
+  --color-accent-primary-active: light-dark(#2a4822, #aadb9c) !important;
+  --button-background-color-primary: light-dark(#3f6a34, #8bc379) !important;
+  --button-background-color-primary-hover: light-dark(#34592b, #9cd08c) !important;
+  --button-text-color-primary: light-dark(#f5f9f0, #132014) !important;
+  --focus-outline-color: light-dark(#3f6a34, #8bc379) !important;
+  --in-content-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+  --text-color-deemphasized: light-dark(#44563d, #a3b89b) !important;
   font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --min-green-sidebar-bg:
+      radial-gradient(ellipse 95% 48% at 100% 54%, #2b361e 0%, transparent 72%),
+      linear-gradient(172deg, #162218 0%, #1b291c 38%, #1e2a1b 70%, #152016 100%);
+  }
 }
 
 #preferences-body,
 #preferences-stack,
 .main-content,
 #search-container {
-  background-color: light-dark(#f3f3f4, #1a1a1d) !important;
+  background-color: light-dark(#f3f6ee, #182019) !important;
 }
 
 #categories {
   --page-nav-margin-inline-start: 0px !important;
-  --page-nav-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
-  --page-nav-button-background-color-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06)) !important;
-  --page-nav-button-background-color-selected: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12)) !important;
-  --page-nav-button-indicator-background-color: light-dark(#18181b, #f4f4f5) !important;
-  background-color: light-dark(#e9e9e9, #141416) !important;
+  --page-nav-border-color: light-dark(rgba(30, 45, 26, 0.14), rgba(220, 236, 206, 0.10)) !important;
+  --page-nav-button-text-color: light-dark(#1d2b19, #eaf2e3) !important;
+  --page-nav-button-text-color-selected: light-dark(#1d2b19, #eaf2e3) !important;
+  --page-nav-button-background-color-hover: light-dark(rgba(34, 58, 26, 0.10), rgba(220, 236, 206, 0.09)) !important;
+  --page-nav-button-background-color-selected: light-dark(#e9efde, rgba(220, 236, 206, 0.16)) !important;
+  --page-nav-button-indicator-background-color: light-dark(#3f6a34, #8bc379) !important;
+  background: var(--min-green-sidebar-bg) !important;
   padding-inline: 16px 12px !important;
   box-sizing: border-box !important;
 }
 
 moz-card {
-  --card-background-color: light-dark(#ffffff, #222226) !important;
-  --card-border-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
+  --card-background-color: light-dark(#fafcf7, #202b21) !important;
+  --card-border-color: light-dark(rgba(30, 45, 26, 0.10), rgba(220, 236, 206, 0.10)) !important;
   --card-border-radius: 10px !important;
   --card-box-shadow: none !important;
 }""",
