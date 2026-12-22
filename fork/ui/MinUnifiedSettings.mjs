@@ -133,14 +133,25 @@ function initUnifiedSettings() {
     return;
   }
 
-  // Widen window comfortably for embedded Firefox preferences if needed
-  try {
-    if (window.outerWidth < 920) {
-      window.resizeTo(920, window.outerHeight);
-    }
-  } catch {
-    // ignore resize restrictions if any
-  }
+  // Ensure comfortable window size only after load (avoid squashing height during DOMContentLoaded)
+  window.addEventListener(
+    "load",
+    () => {
+      try {
+        const targetW = Math.min(920, Math.max(760, (window.screen?.availWidth || 1280) - 40));
+        const targetH = Math.min(780, Math.max(560, (window.screen?.availHeight || 900) - 40));
+        if (window.outerWidth < targetW - 20 || window.outerHeight < 520) {
+          window.resizeTo(
+            Math.max(window.outerWidth, targetW),
+            Math.max(window.outerHeight, targetH)
+          );
+        }
+      } catch {
+        // ignore resize restrictions if any
+      }
+    },
+    { once: true }
+  );
 
   // Remove external-arrow attribute from the 4 unified Firefox categories
   for (const action of Object.keys(EMBEDDED_PREFS_MAP)) {
